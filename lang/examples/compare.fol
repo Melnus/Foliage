@@ -1,0 +1,15 @@
+Hi Folly.
+John: John is taller than Mary.
+John: Mary is taller than Ken.
+Folly: Is John taller than Ken?
+Folly: Is Ken taller than John?
+Folly: Who is taller than Ken?
+Folly: Is Mary taller than Lisa?
+John: Ken is taller than John.
+John: John and Mary are friends.
+Folly: Are John and Mary friends?
+Folly: Who is a friend of Mary?
+John: It is raining.
+Folly: Is it raining?
+Folly: Is it sunny?
+Folly: What is the weather?

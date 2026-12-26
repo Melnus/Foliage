@@ -6,8 +6,9 @@ John: I do not go to school today because I am sick.
 John: I am sick because I did not sleep.
   because: "I did not sleep" is why "I am sick"
 John: I did not sleep, so I am sick.
-  not: "I did not sleep, so I am sick" is not so
+  because: "I did not sleep" is why "I am sick"
 John: It rains, so I take a bike.
+  because: "It rains" is why "I take a bike"
 Folly: Why do I not go to school today?
   because i am sick (i did not sleep)
 Folly: Why do I take a bike?

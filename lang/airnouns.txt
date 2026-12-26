@@ -1,0 +1,9 @@
+# Nouns that say how things are, not things in the room (air, not things).
+# They are not basic words: a word listed here is still unknown to Folly.
+# A thing she already knows (words.txt things) is never air by this list.
+# air nouns
+role change changes increase decrease effect effects impact influence difference differences interest research study studies
+focus emphasis reduction variation advance advances growth rise drop loss gain shift trend improvement deficit delay problem
+success belief importance part regard relation context detail order case point sense term kind sort form way ways lot
+number amount range level rate degree size type manner basis result results use need idea reason fact
+notion thought thoughts news word message fear hope wish feeling memory

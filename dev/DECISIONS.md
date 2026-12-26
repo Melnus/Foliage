@@ -1,5 +1,15 @@
 # Decisions
 
+- 2026-12-21 Numbers that are secrets (phone, card, password, ID, address-like
+  codes, keys) never reach her: the line is tagged first ([one's phone number]).
+  She can talk about them as tagged things. What the tag stands for belongs to
+  the security system (framework side), which gets the raw value by a hook.
+  Real personal data still never enters the repository (examples use fake values).
+
+- 2026-12-21 A quantity she cannot count (a few, half of) and a softened
+  property (kind of red) are kept as said, in self.vague. She never turns
+  them into a plain fact about one thing.
+
 - 2026-12-20 Folly's bedroom is room 1 (home.txt "sleep:"). Luna goes through
   all rooms. Room 2 is "your room" (作者, last word): the room of the person she talks to
   ("you" is whoever talks to her), where things are kept and where you work
@@ -168,3 +178,18 @@
   inside a sentence, or one that starts a sentence and has a verb after it,
   is a name; "X is a ..." still teaches a word. Spelling of a region
   (mum/mom, colour/color) is the section "same as" in words.txt.
+
+- 2026-12-21 Relations in relations.txt (and comparisons) never go round. She
+  does not keep the second one; she asks which is right.
+- 2026-12-21 he/she is the name just before. A ship or boat is "she" by custom,
+  when no name competes. Two readings: she asks.
+- 2026-12-21 One thing said in two words is found by rule (before another word,
+  or said again), never by a list. She asks; yes or no is remembered.
+- 2026-12-21 A rule with an act she may not do herself is kept as told.
+- 2026-12-21 [forget: ...] is the one exception to "symbols are only the colon".
+- 2026-12-21 Story or real is not decided yet (no real data to compare). Later:
+  who said it, what supports it, and "usually" causes kept as [guessed].
+- 2026-12-21 Each fact of the room keeps who told it and the day. "Who told
+  you ...?" / "How do you know ...?" answer with it; a chain shows each link.
+- 2026-12-21 "usually" only guesses ([guessed]). It never writes a fact.
+- 2026-12-21 The sky (raining, sunny) and the heat (cold, warm) are two things.

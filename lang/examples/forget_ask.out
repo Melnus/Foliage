@@ -1,0 +1,27 @@
+Hi Folly.
+  scene start
+John: The cup is on the desk.
+John: Please forget it.
+Folly: Forget the cup?
+John: Please forget about the cup.
+  forget cup: gone
+John: Where is the cup?
+  I do not know where the cup is
+John: Please don't forget the key.
+  I keep key in mind
+John: Shogi is a game.
+  learn shogi game (I can read 0 old lines now)
+John: What is shogi?
+  shogi is a game
+John: Two cups are on the table.
+  count: cup on table = two
+John: How many cups are there?
+  two
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  shogi game weight 1.00
+Links:
+  game - shogi 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

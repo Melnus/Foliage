@@ -1,0 +1,34 @@
+Hi Folly.
+  scene start
+John: My phone number is [one's phone number].
+  tagged: a phone number (kept out of sight)
+Mary: Call [one's phone number] or [one's phone number] or [one's phone number].
+  tagged: a phone number (kept out of sight)
+John: My email is [an email address]. My password is [a password].
+  tagged: an email address, a password (kept out of sight)
+John: The card is [a card number]. My postal code is [a postal code].
+  tagged: a card number, a postal code (kept out of sight)
+John: The key is [a secret key].
+  tagged: a secret key (kept out of sight)
+Folly: What is my phone number?
+  It is [one's phone number]. I never saw it: the security system has it.
+John: There are 3 cups. I have 2 balls.
+  count: cup = three (not told where)
+  count: John has two ball
+Folly: How many cups are there?
+  three
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  nothing yet
+Links:
+  number - phone 0.3
+  number - [one's phone number] 0.3
+  phone - [one's phone number] 0.3
+  email - [an email address] 0.3
+  password - [a password] 0.3
+  card - [a card number] 0.3
+  code - postal 0.3
+  code - [a postal code] 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

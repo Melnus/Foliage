@@ -1,0 +1,58 @@
+Hi Folly.
+  scene start
+Folly: Where are you?
+  I am in the living room.
+Folly: I go to the kitchen.
+  I walk: the living room to the kitchen.
+Folly: Where are you?
+  I am in the kitchen.
+Folly: I go to the entrance.
+  I walk: the kitchen to the living room to the entrance.
+Folly: I go to the entrance.
+  I am already in the entrance.
+Folly: Where are you?
+  I am in the entrance.
+John: The ball is on the table.
+Folly: Where is the ball?
+  ball on table
+John: It is 9:00 am.
+Folly: What is Luna doing?
+  Luna is playing with the ball in the living room.
+John: It is 10:00 am.
+Folly: What is Luna doing?
+  Luna is walking to room 1.
+John: It is 11:00 am.
+Folly: What is Luna doing?
+  Luna is looking around room 1.
+John: It is 12:00 pm.
+Folly: What is Luna doing?
+  Luna is walking to the living room.
+John: It is 1:00 pm.
+Folly: What is Luna doing?
+  Luna is looking around the living room.
+John: It is 2:00 pm.
+Folly: What is Luna doing?
+  Luna is looking around the kitchen.
+John: It is 3:00 pm.
+Folly: What is Luna doing?
+  Luna is walking to the bathroom.
+John: It is 4:00 pm.
+Folly: What is Luna doing?
+  Luna is looking around the bathroom.
+John: It is 5:00 pm.
+Folly: What is Luna doing?
+  Luna is walking to room 1.
+John: It is 6:00 pm.
+Folly: What is Luna doing?
+  Luna is walking to room 1.
+Folly: Where is the ball?
+  ball in the living room
+Later.
+  scene end. I keep the scene, not only the end.
+Folly: Is this a house?
+In my head:
+  nothing yet
+Links:
+  ball - table 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

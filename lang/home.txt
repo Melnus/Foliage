@@ -2,22 +2,22 @@
 #   python3 foliage.py --from-drawio plan.drawio.xml > home.txt
 # room: name | x y width height   door: a - b   usual: room | things   start: room
 room: outside | 253 -90 1056 1033
-room: room 1 | 419 301 440 120
-room: room 2 | 419 431 440 120
+room: roomone | 419 301 440 120
+room: roomtwo | 419 431 440 120
 room: kitchen | 862 301 143 134
 room: living | 862 431 218 120
 room: entrance | 1080 431 79.3 120
 room: bathroom | 1006.65 301 73.35 130
-door: kitchen - room 1
-door: living - room 2
+door: kitchen - roomone
+door: living - roomtwo
 door: kitchen - living
 door: entrance - living
 door: entrance - outside
 door: bathroom - living
 outside: outside
 # What is usually where (a guess, to start; what is told changes it)
-usual: room 1 | bed cushion lamp
-usual: room 2 | shelf desk chair box bag bin tool hammer paper file folder
+usual: roomone | bed cushion lamp
+usual: roomtwo | shelf desk chair box bag bin tool hammer paper file folder
 usual: living | sofa table window ball string toy
 usual: kitchen | cup pan plate fork spoon bowl
 usual: bathroom | towel soap
@@ -26,11 +26,11 @@ usual: entrance | shoe umbrella
 start: living
 # How a room is said
 say: living | the living room
-say: room 1 | room 1
-say: room 2 | your room
+say: roomone | room 1
+say: roomtwo | your room
 say: outside | outside
 # Folly sleeps here. Luna goes everywhere.
-sleep: room 1
+sleep: roomone
 # Room 2 is your room: the room of the person she talks to, where things are
 # kept and where you work. "you" is whoever is talking to her.
-owner: room 2 | you
+owner: roomtwo | you

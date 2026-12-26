@@ -1,0 +1,16 @@
+# Fixed: a comparison can be denied, "any more", who he is, two-word forget,
+# other ways to say a password.
+Hi Folly.
+John: John is taller than Mary.
+John: John is not taller than Mary.
+John: No.
+John: It is raining.
+John: It is not raining any more.
+John: Is it raining?
+John: Ken went to the kitchen.
+John: Where is he?
+John: My phone number is 090-0000-0000.
+[forget: phone number]
+John: My password is now example1.
+John: password = example2
+Later.

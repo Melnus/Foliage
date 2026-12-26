@@ -1,0 +1,45 @@
+Hi Folly.
+  scene start
+John: When it is raining, it is usually cold.
+  usually: raining, then cold (not always)
+John: It is raining.
+  today it is raining
+  [guessed] maybe it is cold (John said it usually is)
+John: Is it cold?
+  maybe: it is usually cold when it is raining [guessed]
+John: It is warm.
+  today it is warm
+John: What is the weather?
+  it is raining and warm
+John: Who told you it is raining?
+  John told me today: it is raining
+John: The cup is in the box.
+Mary: The box is in the kitchen.
+John: How do you know the cup is in the kitchen?
+  John told me today: cup is in box
+  Mary told me today: box is in kitchen
+Mary: Ken is taller than Tom.
+  Ken is taller than Tom
+John: Who told you Ken is taller than Tom?
+  Mary told me today: Ken is taller than Tom
+John: The box is red.
+  the box is red
+Mary: Who told you the box is red?
+  John told me today: box is red
+John: Who told you the box is in the cup?
+  Nobody told me that
+John: Good night.
+  sleep
+John: Who told you it is raining?
+  John told me 1 day ago: it is raining
+John: What is the weather?
+  I do not know today. I was told it was raining and warm 1 day ago
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  nothing yet
+Links:
+  box - cup 0.2
+  box - kitchen 0.2
+Scenes:
+  day 2 feeling none 0.50 lines 1.00

@@ -1,0 +1,51 @@
+Hi Folly.
+  scene start
+John: The cup is in the box.
+John: The box is in the cup.
+  mismatch: the box can not be in the cup: I was told the cup is in the box
+Folly: Which is right?
+John: Ken is taller than Ken.
+  mismatch: Ken can not be taller than Ken
+Folly: Who do you mean?
+John: When it rains, take a bike.
+  rule: when it rains: told take a bike
+John: It rains.
+  you told me: when it rains, take a bike
+John: The key is on the desk.
+John: Please forget it.
+Folly: Forget the key?
+Mary: Yes.
+  I asked John. Nothing is forgotten
+John: I do not go today because I am tired.
+  not: "I do not go today" is not so
+  because: "I am tired" is why "I do not go today"
+John: Why?
+  because i am tired
+John: I see a ship.
+John: She is red.
+  she = the ship
+  the ship is red
+John: I want a hot dog from the hot dog stand.
+Folly: Is hot dog one thing?
+  want: "I want a hot dog from the hot dog stand" is a wish, not yet
+John: Yes.
+  hot dog is one thing
+John: The hot dog is on the table.
+  see hot dog: I do not know it yet (1)
+John: Where is the hot dog?
+  hot dog on table
+John: He walks his dog, Chili Sauce.
+  name: the dog is Chili Sauce
+Later.
+  scene end. I keep the scene, not only the end.
+  (quiet. I am tired, not unhappy with anyone)
+In my head:
+  nothing yet
+Links:
+  box - cup 0.6
+  desk - key 0.3
+  hot dog - table 0.3
+In the margin:
+  hot dog (1)
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

@@ -1,5 +1,39 @@
 # Log
 
+- 2026-12-21 v5.2 Secrets become tags before she reads (作者). Table: lang/tags.txt.
+  Reported by example (--verify, forty-nine examples same). Can be read now:
+  - "My phone number is 090-0000-0000." -> "My phone number is [one's phone
+    number]." and "tagged: a phone number (kept out of sight)"             tags.fol
+  - phone shapes of several countries (+81 ..., (555) 010-0199, 555-010-0199,
+    0xx-xxxx-xxxx), email, card number, ID number, postal code, "password is ...",
+    secret keys: each becomes a tag word                                    tags.fol
+  - "Folly: What is my phone number?" -> "It is [one's phone number]. I never
+    saw it: the security system has it."                                    tags.fol
+  - Times, counts, page numbers are not tagged ("8:30 pm", "3 cups", "12345").
+  - The raw value is given to a hook (self.vault(kind, raw)); today none, so it
+    is thrown away. Her state holds only counts of tags and who told which tag.
+    Checked: a saved state has no raw value; --train and --chew tag first too.
+
+- 2026-12-21 v5.1 Bug taking, A and B (from foliage_next_batch.md). Cases first,
+  then fixes. Reported by example (--verify, forty-eight examples same).
+  A (quiet errors; examples/quiet.fol):
+  - "There are a few cups. Half of the cups are red." -> "half of the cups are
+    red (not every cup)"; "What color is the cup?" -> "I do not know about this
+    cup: half of the cups are red"; "How many cups?" -> "a few (I do not know exactly)"
+  - "The cup is in your room." -> "cup in your room" (your room = room 2 is read)
+  - "I mean, the ball is kind of red." -> "filler: i mean"; "the ball is kind of
+    red (not exactly)"; "What color is the ball?" -> "I do not know exactly: kind of red"
+  - "Let's go at 3 o'clock." -> no unknown words (o'clock is a time)
+  - Links no longer show "box - cuptwo": "box - second cup"                refer.fol
+  B (examples/walk.fol):
+  - "Folly: I go to the kitchen." -> "I walk: the living room to the kitchen."
+    through the doors; "I go to the entrance." from the kitchen walks through the living room
+  - Luna plays with the ball and the ball ends up where he played:
+    "ball in the living room" (it was on the table)
+  - Detail of a scene is gone on the fifth night (was the fourth); fade.out numbers
+  Found on the way: the room names "room 1 / room 2" had a space and a digit;
+  inside they are roomone / roomtwo (said "room 1", "your room").
+
 - 2026-12-20 v5.0 Room 2 is "your room" (作者 corrected me: not Claude's).
   Reported by example (--verify, forty-six examples same; home, home_night .out changed).
   - "John: Where do I work?" -> "You work in your room."                   home.fol
@@ -495,3 +529,190 @@
   Cannot be read yet: see OPEN (negative teaching, word forms).
   Changed on the way: lines are now read sentence by sentence, so the
   typhoon scene no longer links "typhoon" with "school" (two sentences).
+
+## v5.3 — known quiet drops (silent.fol)
+Now read and answered: "There are 3 cups." (count without a place), "Two plates are on the table and one is on the shelf.", "The bowl is red or blue." (two hypotheses, asked which), "The door is open." (state: open/closed/locked, heat: hot/cold…), "Mary is in the kitchen." / "Who is in the kitchen?" / "What is in the kitchen?", "Mary went to the living room." (Mary moves).
+Still not read (quiet): "It is raining.", "John is taller than Mary.", "John and Mary are friends." (comparatives, weather, plural relations: open, C).
+
+## v5.4 — textbook vol.2 and vol.3 read (counts only, nothing of the texts kept)
+Vol.2 (science, news, wiki): 54 texts. Vol.3 (stories): 6 texts. Read with --train outside the repo.
+Added to words.txt (general): memory dream brain research social experience theory speech recall dear indeed cried replied ever till upon oh.
+Left as candidates (domain): musical, insects, linguistic, long-term, classical, instruments; story names and old forms (thou, ye, ll, don) are not basic words.
+
+## v5.5 — body (body.txt, body.fol) and monochrome sight
+Folly's parts are a table: head (viewpoint), eyes, mouth, nose, ears, neck, skin, torso, left/right hand, left/right foot. Only the eyes have a sensor: the chat. The rest are asleep until a sensor exists.
+Can now be asked: "Do you have hands?", "Can you see / smell?", "What do you see with?", "What do you do with your feet?", "Which parts are asleep?".
+Sight is monochrome: "What color does the cup look like?" → "I did not see the cup. It was told red." Colours stay [told].
+Not yet: hands actually holding/pointing, feet moving through the home by body (rooms already move by walk), belly/heart/hair as entrances.
+
+## v5.6 — comparatives, friends, weather (compare.fol)
+Read and answered now: "John is taller than Mary." (chains: Mary taller than Ken → John taller than Ken; a told order that contradicts it is a mismatch, not overwritten), "Who is taller than Ken?", "John and Mary are friends." / "Are John and Mary friends?" / "Who is a friend of Mary?", "It is raining." / "Is it raining?" / "What is the weather?".
+Still quiet: "Yesterday John went home." (day-placed moves).
+
+## v5.6 bugfix 7 (2026-12-21)
+Can be read now (bugfix7.fol):
+  - "John is not taller than Mary." asks; "No." lets it go.
+  - "It is not raining any more." then "Is it raining?" says no (no "not" line).
+  - "Where is he?" is the person last named; two, she asks; none, she says so.
+  - "[forget: phone number]" (two words).
+  - "password is now / was / = ..." is kept out of sight.
+  - "No, the cup." still works after a restart (--state).
+  - "A, so B." is a reason, not a "not" about the whole line (why.out and deny.out changed).
+Partly: words.txt "not a place" / "not a name" stop some general words from
+becoming places or names. Only listed words; the textbooks were not re-read.
+Not yet: hotdog.todo (compound words, a dog's name, "it").
+
+## v5.6 bugfix 8 (2026-12-21)
+Read now (bugfix8.fol): round relations are asked about; a rule without "do"
+is kept as told; a yes from someone else is answered; "Why?"; a ship is she;
+"Is hot dog one thing?". "his dog, Chili Sauce" gives a name.
+Removed foliage.py.orig.
+Not yet: all of hotdog.todo ("eats it", pepper and basil, walking while
+ordering); who said it / "usually" causes.
+
+## v5.6 bugfix 9 (2026-12-21)
+Read now (bugfix9.fol): "When it is raining, it is usually cold.", "Who told you
+...?", "How do you know ...?". Fixed: "It is cold." no longer wipes "raining",
+and is not a lost "it". A name before "is taller than" is not an unknown word.
+Not yet: usually for things other than weather; who told friends or counts.
+
+## v5.6 bugfix 10 (2026-12-21)
+Textbook vol.2 and vol.3 read outside the repo (counts only, no text kept).
+Rules, not word lists: a "done" verb (made, produced) is not a thing; a word
+with more of its phrase after it is not a place; "Scientists think" is no
+person. See bugfix10.fol (our own sentences).
+Not yet: "occur in", "happen in" still become places; some story and Bible
+words still become place names.
+
+## v5.6 bugfix 11 (2026-12-21)
+Textbook vol.2 and vol.3 read again outside the repo (`dev/chew_textbooks.py`; counts and lists only, no text kept).
+A person read the lists, not only the counts. Place relations from the textbooks: 819 -> about 190, place names 155 -> 43.
+Rules, not word lists (the few lists are closed classes: languages, ages, verbs, small adverbs):
+  - A word is a thing only with the/a/my before it, or when she already knows it as a thing, or in "X is on ...".
+    A bare unknown word is not guessed (margin). The other end of "in/on/at" is a known place or has the/a before it.
+  - "they occur in space", "depend on", "a role in memory", "a change in size", "the best in the world": a verb,
+    a way things are, not a thing (lang/airnouns.txt keeps those nouns apart; they are not basic words).
+  - "in secure locked boxes": the head of a phrase is its last plain word. "in different ways" is not a place.
+  - A name is a place after in/at/near and after went/came to. Not "said to Dorothy", "looked at Dorothy",
+    "Michael's spoon", "the Fox", "Battle of Cunaxa", "Mr.", "in African languages", "in Latin", "CpG", "This is Bill," in a story.
+  - A name that says, asks or thinks is a person (not "the Fox said").
+  - A raw page has no speaker: "Page" is not a person, "I / we / you" in a page are nobody she knows.
+  - "Officials said" is many people, not a name. "so huge that", "so much", "so that", "because of": not a reason;
+    quoted talk and run-ons are not one reason and one effect.
+  - Words that were learned as things by mistake ("the", "a", "happens") no longer enter the room.
+Changed: bugfix10.out (one link line: "art - interested", the head of "modern art"). New: bugfix11.fol / bugfix11.out.
+Not yet: see OPEN (story names after "came to", Latin names like Herodotus, long story sentences as reasons).
+
+
+## rt/ — Rust runtime, first step (2026-12-21)
+Decision (user): no new features and no special usage until the Rust swap is done and the bug count has been checked again.
+rt/ is a Cargo crate with no dependencies. `cargo run --release -- --verify` runs every lang/examples/*.fol and compares with its .out, like the Python --verify.
+Ported: the shell of a run (BOM, blank and # lines, "Hi Folly.", "Later.", "Name: sentence" echoed).
+Not ported: reading any sentence, the tables (words.txt ...), the closing report.
+Gauge today: 0 of 63 same; 852 of 1988 expected lines right. Goal: 63 of 63 same, then compare bug lists with Python.
+Order planned: tables -> read_line pieces by example (answer, color, count...) -> memory/sleep -> closing report -> heart/Luna/home.
+
+## rt/ step 2 — tables and the closing report
+Ported: lang tables (words.txt sections, same-as, airnouns, properties), expand_short, same_words, the "In my head" / "Scenes" closing report. `foliage --tables` and `--basic` print what was read: counts and the basic-word list are the same as Python's (checked by diff).
+words.txt got a section "comparing and weather" (words that Python had written in the code), so both runtimes read the same list.
+Gauge: 0 of 63 same; 1072 of 1988 lines right (was 852). Rust crates: regex (no look-around; fancy-regex when tags are ported).
+
+## rt/ step 3 — first sentences read
+Ported: split into sentences, feeling and "first time" (per line), "Good night" (day +1, "sleep"), "That is ..." (the scene before), claims (not / want / may / if / because / so) with their lines, "keep feeling" at Later.
+Same as Python now: flowers, rain, space (3 of 63). 1148 of 1988 lines right.
+Not ported yet in this path: unknown words ("see X"), minds, rules, places, properties, counts, questions, the heart.
+
+## rt/ step 4 — learning a word, a mismatch, links
+Ported: "Shogi is a game." learn, a second meaning kept beside the first (wait. ... or ...?), "more exact than", "I know it", links with weights, the one question per break with "Hmm,", "In my head" with weights, "Links".
+Same as Python: flowers, meaning, mismatch, rain, space (5 of 63). 1215 of 1988 lines right.
+Not yet: settling after she asked, "not a" claims, the margin (unknown words), most else.
+
+## rt/ step 5 — settling, "not a", the margin
+Ported: settle (answer after her question, before/not labels), "X is not a Y" (denied, clash, normal-sentence fall through), stem (irregular table copied from Python into rt/src/irregular.rs), unknown words -> "see X" and "In the margin", links of unknown + feeling/dictionary/seed words, "What is X?" after three sightings.
+Same as Python: branch, flowers, meaning, mismatch, rain, room, space (7 of 63). 1393 of 1988 lines right.
+Note: rt/src/irregular.rs is a generated copy of Foliage.IRREGULAR; when Python's table changes, copy it again.
+
+## rt/ step 6 — things, wonder, order
+Ported: things_in (a word used like a thing), speakers as persons, wonder (frames.txt), then/after/before order lines and the event list.
+Same as Python: branch, flowers, forms, grammar, meaning, mismatch, rain, room, space, typhoon (10 of 63). 1405 of 1988 lines right.
+
+## rt/ step 7 — "What is X?", old lines in the margin
+Ported: "What is X?" (ask / answer when someone else asks), the count of old margin lines read when a word is learned.
+Same as Python: 11 of 63 (shogi added). 1412 of 1988 lines right.
+Next: relations (in/on/near...), where we are, the chain of places (guess, here, chain).
+
+## rt/ step 8 — where things are (relations)
+Ported: relations_in (a thing and a place with in/on/near/...), looks_like_thing, is_done_to, is_modifier, air_noun, derive (cup in box in room), "I know it", the circular mismatch ("can not be ... Which is right?"), the question "Is X in Y?" (yes / no / I do not know).
+Same as Python: 12 of 63 (chain added). 1418 of 1988 lines right.
+Not yet: left/right of a person, here/there, the same thing in two places (check_held), the place guess (guess, here), HOME rooms.
+
+## rt/ step 9 — the place guess, what things are like
+Ported: guess_place (places.txt kinds, "Is this a school?"), unplaced things ("Where is the X?"), the one-question-per-break queue as a list of asks that are marked asked only when said, properties (The cup is red / the big cup / red or blue / not red, settled, wait), "What color is the cup?", "Is the cup red (or blue)?".
+Same as Python: 14 of 63 (guess, color added). 1466 of 1988 lines right.
+Next by missing lines: the answers "I do not know ..." (where is X, who is in), moved/carry (move verbs), counts, Luna, rules, tags.
+
+## rt/ step 10 — counts, forget, where is X
+Ported: contractions and spellings (expand_short, same_words) at the head of a line, counts (two cups on the table, put/take, how many, sums), "Where is X?", "Who/What is in Y?", "Please forget X", "Forget it?" with the focus and her question, yes/no/the word, "Please don't forget X".
+Same as Python: 16 of 63. 1518 of 1988 lines right.
+Not yet: forgetting a whole talk ("that", needs the snapshot), fillers and tags (need look-around: fancy-regex), denial (told, then "not").
+
+## rt/ step 11 — names
+Ported: register_people (a name that says/asks), register_names (a capital word used as a place: in/at/near, went to, came from, This is), mark_names, "Is this Kashiwa?", links with the learned things.
+Same as Python: 18 of 63. 1523 of 1988 lines right.
+
+## rt/ step 12 — what a person says and wants
+Ported: John wants / thinks / knows / said (hers, not mine), not in the facts of the room (the world of a line leaves out these sentences), the last person for he / she.
+Same as Python: 19 of 63 (holes added). 1533 of 1988 lines right.
+Not yet: a mind inside a mind, "Does Mary know ...?", "Who wants ...?".
+
+## rt/ step 13 — time questions and reasons
+Ported: "What happened yesterday / after X?", "Which was first, X or Y?" (told order, days), reasons kept from because / so, "Why ...?", "Why?", "What happened because ...?", her own "Why" answered by the next "Because ...".
+Same as Python: 21 of 63 (order, why added). 1544 of 1988 lines right.
+
+## rt/ step 14
+- silent.fol and where.fol now same in Rust (persons hook, "walks to", `pretty`, `read_place_sentence`: "Is this a house?", "This is a house." with expected items, `up_chain`).
+- Gauge: 23 same / 63, 1553 of 1988 lines right.
+
+## rt/ step 15
+- Rust: forget a whole talk ("Forget that", `[forget: ...]`, talk snapshot), "Where are we?" / "Are we in X?", heart (stamina, liking, quiet, "How are you?", talk first), nightly decay of links, guesses and scenes.
+- forget_it, forget_force, names, heart, bugfix11 now same. Gauge: 27 same / 63, 1600 of 1988 lines right.
+
+## rt/ step 16
+- Rust: room facts get old ("I was told N days ago", forgotten after 8 days), scenes keep words/lines/claims, "By the way, about X" recall (source, "I thought before", near, scenes), ask_mind (What does Mary want, Does Mary know, Who wants), "Is X a A or a B?" marks a mismatch asked.
+- room_fade, topic, mind, settle, negate now same. Gauge: 33 same / 63, 1657 of 1988 lines right.
+
+## rt/ step 17
+- Rust: instances ("one cup", "another cup", "the second cup", `which`, settle, "What are you pondering?"), moving and painting things (`read_change`), word memory (seen today, keep, fade at night, margin slipping), place guess also from questions.
+- which, same, fade, carry, forget_it (heart order fixed) now same. Gauge: 38 same / 63, 1684 of 1988 lines right.
+
+## rt/ step 18
+- Rust: body (`ask_body`), cognitive space for left/right (`place`, `known`, md5 direction, `place_relation`, `heading_of`, `side_of`), `read_facing`, `ask_view`, "on John's left", "Which way does Mary face?" in the closing queue.
+- body, view now same. Gauge: 40 same / 63, 1701 of 1988 lines right.
+
+## rt/ step 19
+- Rust: comparatives, friends, weather (`read_misc`/`ask_misc`), minds inside minds (`NestedE`), "it" as the thing just talked about, "No, the table." correction with a snapshot (`undo`).
+- compare, nested, correct now same. Gauge: 43 same / 63, 1755 of 1988 lines right.
+
+## rt/ step 20
+- Rust: rules (`read_rule`, `fire`, `run_rules`, `ask_rules`, "Unless", forget the rule, rules fade at night), `move_thing` shared with the rules.
+- rule, cond, answer now same. Gauge: 46 same / 63, 1793 of 1988 lines right.
+
+## rt/ step 21
+- Rust: tags (`tags.txt`, fancy-regex for look-around; the echo shows the tag, "What is my phone number?" answers from the security system), forgetting a person or word now leaves no trace in more, friends, minds, rules, scenes, place.
+- tags, forget now same. Gauge: 48 same / 63, 1823 of 1988 lines right.
+
+## rt/ step 22
+Rust: fillers (strip_fillers) and arrows/circles ("I draw an arrow…", "I circle…", "The arrow means …", pondering + closing question). Gauge: 50 of 63 examples same (1837 of 1988 lines).
+
+## rt/ step 23
+Rust: this/that cup (near/far), here/there, who told (src), "usually" rules, denials with doubts (read_denial, yes/no answers), quantifiers (a few/half/kind of), o'clock, home.txt rooms ("your room"), he/she, two-word compounds (hot dog), two-word forget. Gauge: 56 of 63 same (1896 of 1988 lines).
+
+## rt/ step 24 (Rust gate passed)
+Rust: held places (ponder/ask/settle), "I wonder", review, home rooms and walking, Luna as a second runtime (listens, walks, plays), clock and bedtime, dreams. Gauge: 63 of 63 examples same (1988 of 1988 lines). Python --verify is still 63/63 same.
+Next: compare the bug lists of Python and Rust (no new bugs), then the deferred features.
+
+## rt/ step 25 — parity after the gate (fuzz)
+- Differential fuzz (Python CLI vs Rust CLI on random mixes of example lines): last 6 seeds x 50 = 300 runs, 0 differ (earlier ≈98%).
+- Rust fixes: names with "is taller than" are people; talk snapshot no longer restores frame_kind; place/radius kept like Python (come_near in see/learn/things/scene end, drift_far in sleep); focus updated for "This is a house."; correction snapshot taken after feel_line; Luna learns told tags; nested "Good night." no longer registers talkers; Luna output is not pretty-printed twice; last_talker set at read_line top.
+- Bug fixed in BOTH runtimes: closing questions printed "the roomtwo" / "the cuptwo" (Python) and "the your room" (Rust). Now "your room" / "the second cup".
+- Python --verify 63/63, Rust --verify 63/63 same, 1988/1988 lines.

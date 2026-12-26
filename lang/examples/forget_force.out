@@ -1,0 +1,25 @@
+Hi Folly.
+  scene start
+John: The cup is on the desk.
+John: The key is on the chair.
+[forget: cup]
+  gone
+John: Where is the cup?
+  I do not know where the cup is
+[forget: key]
+  gone
+[forget: chair]
+  gone
+John: Where is the key?
+  I do not know where the key is
+  [forget: ...] needs words, like [forget: shogi]
+John: The book is on the table.
+[forget: that]
+  that talk is gone (words stay)
+John: Where is the book?
+  I do not know where the book is
+Later.
+  scene end. I keep the scene, not only the end.
+Folly: Is this a house?
+In my head:
+  nothing yet

@@ -1,12 +1,18 @@
 # Open
 
+- Tags: shapes are guesses for several countries, not complete (no IBAN, no
+  names, no street addresses). A name or an address is not a number and is
+  not tagged yet. A password said without "password is" is not caught.
+  The vault is only a hook; no security system behind it. "[one's phone number]"
+  does not yet say whose (the owner is kept in told_tag, not in the tag).
+
 - Home: the plan gives rooms and doors, not furniture (usual items are my
   guess in home.txt). Room sizes are in the file but not used (no distance).
-  Folly never moves between rooms yet (she stays in the living room); a
+  Folly walks since v5.1 (I go to ...), but she does not choose to walk on her own; a
   thing told in a room ("The cup is in the kitchen.") is not yet a room of its
   own. Her room is room 1; room 2 is your room (decided). "Your room" as a spoken name for room 2 is not read yet; the owner is "you", not a named person, so with two talkers it is unclear whose it is. Outside is one place.
 
-- Luna acts only when a clock line comes. No real time. His whims are a hash
+- Luna acts only when a clock line comes (and the ball he plays with moves; nothing else he does changes the world). No real time. His whims are a hash
   of the day and tick, not a temper; he has no like or dislike of things, no
   memory of what he did before, and does not walk (no path, no time to get
   there). An action does not change the world (the ball does not move when he
@@ -156,3 +162,19 @@
   "ma'am" and quoted words are not read. Budget: which question is worth
   asking first (a contradiction? a word seen three times?) is only the
   order of the code.
+
+- C (missing, still quiet): "Yesterday John went home." day-placed moves. (weather, comparatives, friends done in v5.6)
+
+- Textbook misreadings left after bugfix 11: "in Herodotus" (a name ending in -us) is still a place.
+  "The news came to Tokyo." is no longer read as a place (an abstract subject + "came to" means it came into
+  someone's mind). Long story sentences can still give a reason that is two clauses of talk.
+
+- Plan after bugfix 11 (2026-12-21): first read ordinary sentences correctly; add no new features, fix only known bugs.
+  Special usage is kept apart from the ordinary reading and is not read now: poems and songs (broken word order,
+  lines cut in the middle), old forms (thee, thou, o'er), idioms (at once, in common, came to), titles
+  ("The Mice in Council"), quotes, and names that look like works or authors ("in Herodotus"). A few small tables for
+  them are already mixed into the ordinary reading (old pronouns, ages, languages); do not grow them. Decide later
+  how a separate reading is told which kind of text it has.
+- How to check after any change: python3 lang/foliage.py --verify, then python3 dev/chew_textbooks.py DIR ...
+  and read the lists (places, people, relations). Counts alone do not show these bugs.
+

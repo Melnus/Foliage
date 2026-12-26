@@ -1,0 +1,13 @@
+# [forget: word] is the hard way: gone at once, no question.
+Hi Folly.
+John: The cup is on the desk.
+John: The key is on the chair.
+[forget: cup]
+John: Where is the cup?
+John: [forget: key, chair]
+John: Where is the key?
+[forget: it]
+John: The book is on the table.
+[forget: that]
+John: Where is the book?
+Later.

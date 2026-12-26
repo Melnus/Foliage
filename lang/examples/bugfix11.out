@@ -1,0 +1,42 @@
+Hi Folly.
+  scene start
+John: A supernova happens in a nebula.
+  see supernova: I do not know it yet (1)
+  see nebula: I do not know it yet (1)
+John: Many animals depend on water.
+John: The cup is on the table.
+John: A change in size is slow.
+John: The best in the world is here.
+  see best: I do not know it yet (1)
+John: Mary said to Ken that the cup is on the desk.
+  Mary said: to ken that the cup is on the desk (hers, not mine)
+John: She looked at Dorothy.
+John: We went to Kashiwa.
+John: Kashiwa is in Chiba.
+John: He said, "This is Bill," and left.
+  John said: "this is bill," and left (hers, not mine)
+John: It was written in Latin.
+John: The star is so big that it is hot.
+John: I did not sleep, so I am sick.
+  because: "I did not sleep" is why "I am sick"
+John: Where is the cup?
+  cup on table
+Later.
+  scene end. I keep the scene, not only the end.
+  (quiet. I am tired, not unhappy with anyone)
+  (1 more question waits for the next break)
+In my head:
+  nothing yet
+Links:
+  nebula - supernova 0.3
+  cup - table 0.3
+  change - size 0.3
+  best - world 0.3
+  cup - desk 0.3
+  chiba - kashiwa 0.3
+In the margin:
+  supernova (1)
+  nebula (1)
+  best (1)
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

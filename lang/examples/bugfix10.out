@@ -1,0 +1,29 @@
+Hi Folly.
+  scene start
+John: The paper is made from wood.
+John: The soup was found in the pot.
+John: He is interested in modern art.
+  see interested: I do not know it yet (1)
+John: The boat is used in cooking.
+John: She likes to read in British history.
+John: Gardeners think the rain is good.
+  feeling in this line: keep the scene
+John: We went to Kashiwa.
+John: The cup is on the desk.
+John: Where is the cup?
+  cup on desk
+Later.
+  scene end. I keep the scene, not only the end.
+  keep feeling: good
+In my head:
+  nothing yet
+Links:
+  paper - wood 0.3
+  pot - soup 0.3
+  art - interested 0.3
+  good - rain 0.3
+  cup - desk 0.3
+In the margin:
+  interested (1)
+Scenes:
+  day 1 feeling good 1.00 lines 1.00

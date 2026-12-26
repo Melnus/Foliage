@@ -1,0 +1,28 @@
+Hi Folly.
+  scene start
+John: The shogi is on the desk.
+  see shogi: I do not know it yet (1)
+John: Please forget the shogi.
+  forget shogi: gone
+John: Where is the shogi?
+  I do not know where the shogi is
+John: Mary is taller than Ken.
+  Mary is taller than Ken
+John: Please forget Mary.
+  forget mary: gone
+John: Who is taller than Ken?
+  I do not know who is taller than Ken
+John: I am taller than Ken.
+  John is taller than Ken
+John: Ken is taller than me.
+  mismatch: I was told John is taller than Ken
+John: Password is: [a password]
+  tagged: a password (kept out of sight)
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  nothing yet
+Links:
+  password - [a password] 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

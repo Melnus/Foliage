@@ -1,3 +1,4 @@
 # Which relations compose: A in B and B in C, so A in C.
 # near and by do not: A near B and B near C says nothing about A and C.
+# They also never go round: not A to itself, not A to B and B to A.
 transitive: in, left of, right of, above, below, under, over, behind, in front of

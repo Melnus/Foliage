@@ -1,0 +1,57 @@
+Hi Folly.
+  scene start
+John: The cat is by the door.
+Folly: Is this a house?
+  ask this: is it a house
+John: This is a house.
+  here: this is a house. I can expect: kitchen, bedroom, bath, door, window, table, chair, bed, stairs, sofa
+John: The cup is on the desk.
+John: The key is on the chair.
+[forget: cup]
+  gone
+John: Where is the cup?
+  I do not know where the cup is
+[forget: key]
+  gone
+[forget: chair]
+  gone
+John: Where is the key?
+  I do not know where the key is
+  [forget: ...] needs words, like [forget: shogi]
+John: The book is on the table.
+[forget: that]
+  that talk is gone (words stay)
+John: Where is the book?
+  I do not know where the book is
+John: I want to win.
+  want: "I want to win" is a wish, not yet
+John: Mary wants a red cup.
+  Mary wants: a red cup (hers, not mine)
+John: The cup is on the table.
+John: Mary thinks the cup is in the box.
+  Mary thinks: the cup is in the box (hers, not mine)
+John: Mary does not know the cup is on the table.
+  Mary does not know: the cup is on the table (hers, not mine)
+Folly: What does Mary want?
+  Mary wants: a red cup
+Folly: Where is the cup?
+  cup on table
+Folly: Where does Mary think the cup is?
+  Mary thinks the cup is in box (hers, not mine)
+Folly: Does Mary know the cup is on the table?
+  no: Mary does not know the cup is on the table
+Folly: Does Mary know the cat is black?
+  I do not know if Mary knows that. I was not told
+Folly: Who wants a red cup?
+  Mary
+Later.
+  scene end. I keep the scene, not only the end.
+  (quiet. I am tired, not unhappy with anyone)
+  (1 more question waits for the next break)
+In my head:
+  nothing yet
+Links:
+  cup - table 0.6
+  box - cup 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

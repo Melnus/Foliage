@@ -1,0 +1,57 @@
+Hi Folly.
+  scene start
+John: It is raining.
+  today it is raining
+John: It is not raining.
+Folly: Is it raining?
+  not: "It is not raining" is not so
+John: Is it raining?
+  yes: it is raining
+  (not settled: I was also told it is not raining)
+John: Is it raining?
+  yes: it is raining
+  (not settled: I was also told it is not raining)
+John: It is raining.
+  today it is raining
+John: Is it raining?
+  yes: it is raining
+John: It is not raining any more.
+  changed: it is not raining now
+John: Is it raining?
+  no: it is not raining
+John: Mary is in the kitchen.
+John: Mary isn't in the kitchen.
+Folly: Is Mary in the kitchen?
+  not: "Mary is not in the kitchen" is not so
+John: No.
+  settled: Mary is not in the kitchen
+John: Who is in the kitchen?
+  I do not know who is in the kitchen
+John: John and Mary are friends.
+  John and Mary are friends
+John: John and Mary are not friends.
+Folly: Are John and Mary friends?
+  not: "John and Mary are not friends" is not so
+John: Yes.
+  settled: John and Mary are friends
+John: Are John and Mary friends?
+  yes: John and Mary are friends
+John: The cup is on the desk.
+John: The cup is not on the desk now.
+  changed: the cup is not on the desk now
+John: Where is the cup?
+  I do not know where the cup is
+John: It is sunny.
+  today it is sunny
+John: Good night.
+  sleep
+John: What is the weather?
+  I do not know today. I was told it was sunny 1 day ago
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  nothing yet
+Links:
+  cup - desk 0.4
+Scenes:
+  day 2 feeling none 0.50 lines 1.00

@@ -1,0 +1,36 @@
+Hi Folly.
+  scene start
+John: John is taller than Mary.
+  John is taller than Mary
+John: John is not taller than Mary.
+Folly: Is John taller than Mary?
+  not: "John is not taller than Mary" is not so
+John: No.
+  settled: John is not taller than Mary
+John: It is raining.
+  today it is raining
+John: It is not raining any more.
+  changed: it is not raining now
+John: Is it raining?
+  no: it is not raining
+John: Ken went to the kitchen.
+  Ken walks to kitchen
+John: Where is he?
+  he = Ken
+  Ken in kitchen
+John: My phone number is [one's phone number].
+  tagged: a phone number (kept out of sight)
+[forget: phone number]
+  gone
+John: My password is now [a password].
+  tagged: a password (kept out of sight)
+John: password = [a password]
+  tagged: a password (kept out of sight)
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  nothing yet
+Links:
+  password - [a password] 0.6
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

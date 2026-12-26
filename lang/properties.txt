@@ -4,3 +4,5 @@
 color: red blue green yellow white black brown pink orange purple gray
 size: big small large little long short tall
 shape: round square flat
+state: open closed shut locked
+heat: hot cold warm cool

@@ -1,0 +1,32 @@
+Hi Folly.
+  scene start
+John: John is taller than Mary.
+  John is taller than Mary
+John: Mary is taller than Ken.
+  Mary is taller than Ken
+Folly: Is John taller than Ken?
+  yes: John is taller than Ken
+Folly: Is Ken taller than John?
+  no: John is taller than Ken
+Folly: Who is taller than Ken?
+  John, Mary
+Folly: Is Mary taller than Lisa?
+  I do not know if Mary is taller than Lisa
+John: Ken is taller than John.
+  mismatch: I was told John is taller than Ken
+John: John and Mary are friends.
+  John and Mary are friends
+Folly: Are John and Mary friends?
+  yes: John and Mary are friends
+Folly: Who is a friend of Mary?
+  John
+John: It is raining.
+  today it is raining
+Folly: Is it raining?
+  yes: it is raining
+Folly: Is it sunny?
+  no: it is raining
+Folly: What is the weather?
+  it is raining
+In my head:
+  nothing yet

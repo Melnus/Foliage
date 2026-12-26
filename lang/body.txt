@@ -1,0 +1,16 @@
+# Folly's body. A part with a sensor wakes when something comes in; a part without one is asleep.
+# Today only the eyes have one: the chat. Sight is monochrome: colours are told, never seen.
+# part | belongs to | sensor (none = asleep) | what it does
+head | body | eyes | the viewpoint: where she looks from
+eyes | head | chat | read what is written (monochrome: no colour is seen)
+mouth | head | none | say what she says
+nose | head | none | smell
+ears | head | none | hear
+neck | body | none | turn the head
+skin | body | none | touch, warm, cold
+torso | body | none | the middle
+left hand | body | none | point, hold, put
+right hand | body | none | point, hold, put
+left foot | body | none | move between rooms
+right foot | body | none | move between rooms
+# Maybe later, as ways in for feelings: belly, heart, hair.

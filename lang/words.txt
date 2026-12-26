@@ -67,6 +67,9 @@ body head face eye ear nose mouth tooth hand finger arm leg foot hair skin heart
 home house apartment building room hall wall floor ceiling roof
 door window stair stairs mirror key lock
 kitchen bedroom bathroom bath shower toilet
+roomone roomtwo entrance
+phone number email password postal code card key pin
+tagsecret tagemail tagcard tagid tagphone tagpostal tagpassword
 table chair desk sofa bed shelf drawer
 lamp box bag basket bottle cup glass mug bowl plate spoon fork knife pot pan
 towel soap brush broom trash bin
@@ -161,3 +164,37 @@ wild product produce possible pole least language height health end danger base 
 origin industry general fit evolution disk current cover common bred appear various unit style standard
 protection opposite force feature extinct effect definition bone blow beyond bacteria actually ability
 weather quick quickly solid female flow root brick nest feather piece billion hydrogen vapor crust solar bond substance dissolve composer
+# from reading 2 (textbook vol.2 science and news, vol.3 stories): general words only; domain words stay candidates
+memory dream brain research social experience theory speech recall dear indeed cried replied ever till upon oh
+
+# adverbs and old words
+together back once least far forth almost already ever perhaps however instead indeed anywhere somewhere everywhere
+nowhere anyway somehow therefore thus hence otherwise meanwhile besides moreover furthermore nevertheless
+thee thou thy thine ye thus upon
+
+# verbs
+happen occur depend rely include exist vary focus result appear produce engage participate follow differ assist
+understand perform preside elaborate arise involve require provide contain consist reach reflect respond remain
+replace represent suggest support affect allow apply belong cause concern connect consider continue create
+decrease define derive describe determine develop discuss divide enable encounter establish expand explain
+express extend generate identify improve indicate influence introduce maintain mention obtain operate originate
+pass possess prefer prevent propose protect publish receive reduce refer relate release remove report rest
+reveal seem separate serve share shift show tend treat trigger undergo use wish
+snatch bark snap tread treads revolve scorch swim lie hear hang hung bite
+
+# not a place
+roughly nearly mostly partly generally particularly recently
+western eastern northern southern central united same other
+general particular order addition fact terms studied
+english french german latin greek spanish chinese japanese hindu arabic persian african asian european american
+australian norwegian russian italian dutch hebrew germanic anglo indo proto celtic nordic slavic semitic
+cretaceous jurassic triassic permian carboniferous devonian silurian ordovician cambrian paleogene neogene cenozoic
+mesozoic paleozoic holocene pleistocene maastrichtian predynastic renaissance baroque classical romantic medieval
+physics chemistry medicine literature economics biology bible genesis talmud quran god heaven hell
+islam judaism christianity hinduism buddhism igbo yoruba hausa swahili tamil urdu bengali
+
+# not a name
+university page pages scientists mr mrs ms dr st mister miss
+# comparing and weather
+taller bigger smaller older younger faster slower heavier lighter longer shorter stronger weaker friends friend
+raining snowing sunny cloudy windy foggy weather

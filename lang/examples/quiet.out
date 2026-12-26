@@ -1,0 +1,29 @@
+Hi Folly.
+  scene start
+John: There are a few cups. Half of the cups are red.
+  a few cups (I do not know exactly how many)
+  half of the cups are red (not every cup)
+Folly: What color is the cup?
+  I do not know about this cup: half of the cups are red
+Folly: How many cups are there?
+  a few (I do not know exactly)
+John: The cup is in your room.
+Folly: Where is the cup?
+  cup in your room
+Folly: Where do I work?
+  You work in your room.
+John: I mean, the ball is kind of red.
+  the ball is kind of red (not exactly)
+  filler: i mean (not asked)
+Folly: What color is the ball?
+  I do not know exactly: kind of red
+John: Let's go at 3 o'clock.
+John: The box is here. Another box is there.
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  nothing yet
+Links:
+  cup - your room 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

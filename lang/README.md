@@ -1,4 +1,4 @@
-# Foliage v5.0
+# Foliage v5.6
 
 Write sentences. The machine reads them.
 
@@ -138,3 +138,7 @@ Foliage (meaning) -> Python (runtime now) -> Rust (runtime later)
   mentions fades, "I was told 3 days ago", and then leaves. Asking renews.
 - reading holes: names are not asked about; can't / isn't / It's are read as
   can not / is not / It is; mum is mom. She asks one question per break.
+
+## Fixed in bugfix 7
+See examples/bugfix7.fol. Word lists for what is not a place or a name are in
+words.txt (# not a place, # not a name).

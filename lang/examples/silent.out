@@ -1,0 +1,35 @@
+John: There are 3 cups.
+  count: cup = three (not told where)
+Folly: How many cups are there?
+  three
+John: Two plates are on the table and one is on the shelf.
+  count: plate on table = two
+  count: plate on shelf = one
+Folly: How many plates are there?
+  three (one shelf, two table)
+John: The bowl is red or blue.
+  the bowl is red
+  wait. the bowl is red or blue?
+Folly: What color is the bowl?
+  I do not know yet: red or blue
+John: The door is open.
+  the door is open
+Folly: Is the door closed?
+  no: the door is open
+John: Mary is in the kitchen.
+John: The cat is in the kitchen.
+Folly: Who is in the kitchen?
+  Mary
+Folly: What is in the kitchen?
+  cat
+John: Mary went to the living room.
+  Mary walks to the living room
+Folly: Where is Mary?
+  Mary in the living room
+Folly: Is the bowl red or blue?
+  (3 more questions wait for the next break)
+In my head:
+  nothing yet
+Links:
+  shelf - table 0.3
+  cat - kitchen 0.3

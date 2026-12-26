@@ -1,0 +1,9 @@
+[package]
+name = "foliage"
+version = "0.0.1"
+edition = "2021"
+
+[dependencies]
+fancy-regex = "0.22.0"
+md5 = "0.8.1"
+regex = "1.13.2"
