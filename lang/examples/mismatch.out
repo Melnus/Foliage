@@ -1,0 +1,15 @@
+Hi Folly.
+  scene start
+John: Shogi is a game.
+  learn shogi game (I can read 0 old lines now)
+John: Shogi is a sport.
+  wait. shogi is a game or a sport?
+Later.
+  scene end. I keep the scene, not only the end.
+Folly: Is shogi a game or a sport?
+In my head:
+  shogi game weight 1.00
+Links:
+  game - shogi 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

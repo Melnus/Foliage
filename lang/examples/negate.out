@@ -1,0 +1,46 @@
+Hi Folly.
+  scene start
+John: Shogi is a game.
+  learn shogi game (I can read 0 old lines now)
+John: Shogi is not a game.
+  wait. shogi is a game or not a game?
+Folly: Is shogi a game?
+  ask shogi
+John: Shogi is not a game.
+  settled shogi is not a game. I do not know what it is now.
+Later.
+  scene end. I keep the scene, not only the end.
+Hi Folly.
+  scene start
+John: Shogi is a sport.
+  learn shogi sport (I can read 0 old lines now)
+John: Shogi is a game.
+  wait. shogi is a sport or a game?
+Later.
+  scene end. I keep the scene, not only the end.
+Hi Folly.
+  scene start
+John: Judo is not a game.
+  not so: judo is not a game
+  see judo: I do not know it yet (1)
+  not: "Judo is not a game" is not so
+John: Judo is a game.
+  wait. judo is a game or not a game?
+Folly: Is judo a game?
+  ask judo
+John: Judo is a game.
+  settled judo game (before: not a game)
+Later.
+  scene end. I keep the scene, not only the end.
+Folly: Is shogi a sport or a game?
+In my head:
+  judo game weight 1.00
+  shogi sport weight 1.00
+Links:
+  game - judo 0.6
+  game - shogi 0.3
+  shogi - sport 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00
+  day 1 feeling none 0.50 lines 1.00
+  day 1 feeling none 0.50 lines 1.00

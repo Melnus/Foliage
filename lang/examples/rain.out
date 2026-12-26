@@ -1,0 +1,22 @@
+Hi Folly.
+  scene start
+John: I want to go to school tomorrow.
+  want: "I want to go to school tomorrow" is a wish, not yet
+John: If it rains, I may not go.
+  see rains: I do not know it yet (1)
+  may: "I may not go" maybe. keep both ways
+  if: "it rains" then "I may not go" (one way, not yet true)
+John: I do not go today because I am tired.
+  not: "I do not go today" is not so
+  because: "I am tired" is why "I do not go today"
+Folly: That is bad.
+  that = the scene before (3 sentences)
+Later.
+  scene end. I keep the scene, not only the end.
+  keep feeling: bad
+In my head:
+  nothing yet
+In the margin:
+  rains (1)
+Scenes:
+  day 1 feeling bad 1.00 lines 1.00

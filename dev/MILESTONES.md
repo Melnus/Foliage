@@ -6,12 +6,19 @@
 - v0.2 not / want / may / if / because. Scene feeling is kept
   at Later. Examples: shogi, typhoon, flowers, topic, mismatch, rain.
 
+- v0.5 Forget well. A word used today does not fade. Keep rises with
+  repeat, first time, a scene with feeling, and That. A margin word seen
+  once fades away. Scene feeling fades slowly, line details fade fast.
+  A meaning can be many words. A line holds many sentences, read one by
+  one. not / want / may / if / because are kept as said, in the scene.
+  A mismatch is kept as candidates; Folly asks; the answer settles it.
+  Expected output on each example (.out). python3 lang/foliage.py --verify
+
 Next, one at a time:
-- More sentence forms, by example.
+- More sentence forms, by example (see OPEN: word forms like rains / saw).
 - Weight numbers from real conversations:
   what should have stayed, what was fine to fade.
-- Expected output on each example. Same in Rust later.
-- Rust runtime.
+- Rust runtime. It must say the same as every .out.
 - Framework: Folly and Luna life rhythm on top.
 - v0.3 Links: words seen together get a line with weight.
   Sleep fades lines. Recall lights up neighbours.

@@ -1,0 +1,20 @@
+# "Shogi is not a game." is not believed at once, and not ignored.
+# If it clashes with what Folly knows, Folly keeps both and asks.
+# If the answer is "not", the word goes back to the margin. Ask again.
+Hi Folly.
+John: Shogi is a game.
+John: Shogi is not a game.
+Folly: Is shogi a game?
+John: Shogi is not a game.
+Later.
+Hi Folly.
+John: Shogi is a sport.
+John: Shogi is a game.
+Later.
+# A word Folly does not know yet: keep what it is not.
+Hi Folly.
+John: Judo is not a game.
+John: Judo is a game.
+Folly: Is judo a game?
+John: Judo is a game.
+Later.

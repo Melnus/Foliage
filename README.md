@@ -24,7 +24,10 @@ Later.
 ```
 python3 lang/foliage.py lang/examples/shogi.fol
 python3 lang/foliage.py lang/examples/shogi.fol --state state.json
+python3 lang/foliage.py --verify
 ```
+
+`--verify` runs every example and compares it with its `.out` file.
 
 ## Layers
 

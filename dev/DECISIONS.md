@@ -29,3 +29,25 @@
   Where am I, who am I with, what is near: that is the scene.
 - 2026-12-18 Things and air are different. Things get a place
   in the room. Air (feeling, time, wish) hangs over the scene.
+- 2026-12-19 Weight starts at 1 and cannot rise. So "weight rises with
+  repeat, feeling, first time, that" is kept as keep: more keep, slower
+  fade. A word used today does not fade at night.
+- 2026-12-19 A sentence is the unit. One line may hold many sentences;
+  they are read one by one. Feeling and first time are about the line.
+- 2026-12-19 A meaning is up to four words, cut at a joining word.
+  Same head word (board game / game) is not a mismatch: the more exact
+  one wins. A different head (game / sport) is a mismatch.
+- 2026-12-19 not / want / may / if / because are claims, not facts.
+  They are kept as said, in the scene, and fade with the line details.
+  "may not" is a maybe, not a plain no.
+- 2026-12-19 A mismatch keeps every candidate. Folly asks at the end.
+  An answer after the question settles it; what it thought before stays
+  as a trace ("I thought before"). An answer not in the list is a new
+  candidate and Folly asks again.
+- 2026-12-19 Each example has a .out file: what it should say. Rust must
+  say the same. python3 lang/foliage.py --verify
+- 2026-12-19 "X is not a Y." clashes only when Y ends the known meaning.
+  Then both are kept as candidates ("a game" / "not a game") and Folly
+  asks. A "not" answer unlearns the word (back to the margin) and keeps
+  what it is not. About an unknown word, the denial waits in "denied" and
+  a later clashing teaching goes through the same question.

@@ -36,8 +36,11 @@ Folly and Luna are the face of asking.
 ## Memory
 
 - Scene feeling fades slowly. Line details fade fast.
-- Weight rises with repeat, feeling, first time, and that.
+- Keep rises with repeat, feeling, first time, and that. A word with
+  more keep fades slower. A word used today does not fade at night.
+  (Weight starts at 1 and cannot rise, so the rise lives in keep.)
 - Sleep fades weight. Under the floor, a word leaves the head.
+- A word seen once, in a topic that moved on, slips out of the margin.
 - It is not deleted. Say the topic and it comes back.
 - If the guess is wrong, it returns to the margin and Folly asks.
 

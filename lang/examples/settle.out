@@ -1,0 +1,40 @@
+Hi Folly.
+  scene start
+John: Judo is a game.
+  learn judo game (I can read 0 old lines now)
+John: Judo is a sport.
+  wait. judo is a game or a sport?
+Folly: Is judo a game or a sport?
+  ask judo
+John: Judo is a sport.
+  settled judo sport (not: game)
+John: Shogi is a game.
+  learn shogi game (I can read 0 old lines now)
+John: Shogi is a sport.
+  wait. shogi is a game or a sport?
+Folly: Is shogi a game or a sport?
+  ask shogi
+John: Shogi is a game.
+  settled shogi game (not: sport)
+Later.
+  scene end. I keep the scene, not only the end.
+Hi Folly.
+  scene start
+John: By the way, about judo.
+  recall judo: sport (back in my head)
+  from: Judo is a sport.
+  I thought before: game
+  near: game 0.3, sport 0.3
+  scene on day 1: no strong feeling
+    I said: Judo is a game.
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  judo sport weight 1.00
+  shogi game weight 1.00
+Links:
+  game - shogi 0.6
+  game - judo 0.3
+  judo - sport 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

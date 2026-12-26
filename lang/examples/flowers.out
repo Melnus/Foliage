@@ -1,0 +1,18 @@
+Hi Folly.
+  scene start
+John: I give you flowers. This is the first time.
+  see flowers: I do not know it yet (1)
+  first time: keep the scene
+Folly: I am happy. Thank you.
+  feeling in this line: keep the scene
+Folly: Good night.
+  sleep
+Later.
+  scene end. I keep the scene, not only the end.
+  keep feeling: happy
+In my head:
+  nothing yet
+In the margin:
+  flowers (1)
+Scenes:
+  day 2 feeling happy 1.00 lines 1.00

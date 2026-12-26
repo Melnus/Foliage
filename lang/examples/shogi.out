@@ -1,0 +1,29 @@
+Hi Folly.
+  scene start
+John: I go to the shogi club after school.
+  see shogi: I do not know it yet (1)
+John: We play shogi in the club room.
+  see shogi: I do not know it yet (2)
+John: I want to win at shogi tomorrow.
+  see shogi: I do not know it yet (3)
+  want: "I want to win at shogi tomorrow" is a wish, not yet
+Folly: What is shogi?
+  ask shogi
+John: Shogi is a game. We play it in the club.
+  learn shogi game (I can read 3 old lines now)
+John: I go to the shogi club.
+  see shogi: I know it
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  shogi game weight 1.00
+Links:
+  club - shogi 0.9
+  club - school 0.3
+  school - shogi 0.3
+  club - room 0.3
+  room - shogi 0.3
+  shogi - win 0.3
+  game - shogi 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

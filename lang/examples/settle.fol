@@ -1,0 +1,15 @@
+# A mismatch is not written over. Folly keeps both and asks.
+# The answer settles it. What it thought before stays as a trace.
+Hi Folly.
+John: Judo is a game.
+John: Judo is a sport.
+Folly: Is judo a game or a sport?
+John: Judo is a sport.
+John: Shogi is a game.
+John: Shogi is a sport.
+Folly: Is shogi a game or a sport?
+John: Shogi is a game.
+Later.
+Hi Folly.
+John: By the way, about judo.
+Later.

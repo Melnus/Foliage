@@ -1,0 +1,63 @@
+Hi Folly.
+  scene start
+John: Shogi is a game.
+  learn shogi game (I can read 0 old lines now)
+John: Judo is a sport.
+  learn judo sport (I can read 0 old lines now)
+John: I look at a heron.
+  see heron: I do not know it yet (1)
+Later.
+  scene end. I keep the scene, not only the end.
+Hi Folly.
+  scene start
+John: Chess is a game.
+  learn chess game (I can read 0 old lines now)
+John: I love chess. I am happy.
+  see chess: I know it
+  feeling in this line: keep the scene
+Later.
+  scene end. I keep the scene, not only the end.
+  keep feeling: happy, love
+Folly: Good night.
+  sleep
+John: I go to the shogi club.
+  see shogi: I know it
+Folly: Good night.
+  sleep
+John: I go to the shogi club.
+  see shogi: I know it
+Folly: Good night.
+  sleep
+John: I go to the shogi club.
+  see shogi: I know it
+Folly: Good night.
+  sleep
+John: I go to the shogi club.
+  see shogi: I know it
+Folly: Good night.
+  sleep
+  judo faded out of my head. Ask me and it comes back.
+John: I go to the shogi club.
+  see shogi: I know it
+Folly: Good night.
+  sleep
+  heron slipped out of the margin. Nobody came back to it.
+John: By the way, about judo.
+  recall judo: sport (back in my head)
+  from: Judo is a sport.
+  scene on day 1: no strong feeling
+    the lines have faded.
+John: By the way, about chess.
+  recall chess: game (back in my head)
+  from: Chess is a game.
+  scene on day 1: happy, love
+    the lines have faded. The feeling stays.
+In my head:
+  chess game weight 1.00
+  judo sport weight 1.00
+  shogi game weight 1.00
+Links:
+  club - shogi 0.6
+Scenes:
+  day 1 feeling none 0.27 lines 0.01
+  day 1 feeling happy, love 0.53 lines 0.01
