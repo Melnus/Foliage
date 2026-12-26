@@ -1,5 +1,95 @@
 # Log
 
+- 2026-12-19 v2.5 A mind inside a mind, and v2.6 place names. Reported by
+  example (--verify, thirty-one examples say what their .out says).
+  Can be read now:
+  - "Mary thinks John thinks the cup is in the box." is Mary's idea of
+    John, kept apart from what John thinks himself, and she says when they
+    differ                                                                nested.fol
+  - "What does Mary think John thinks?" "Where does Mary think John thinks
+    the cup is?" "Does Mary know what John wants?"                        nested.fol
+  - "Kashiwa is in Chiba. Chiba is in Japan." names of places are not
+    asked about; "Where is Kashiwa?" -> kashiwa in chiba in japan           names.fol
+  - "This is Kashiwa." "Where are we?" -> in kashiwa, in chiba, in japan;
+    "Are we in Japan?" yes; "Are we in Tokyo?" she does not know          names.fol
+  - A name that keeps coming up and nobody said "This is ...": she asks
+    "Is this Kashiwa?"                                                    here.fol
+  - "the station in Kashiwa is big" is about the station                   here.fol
+
+- 2026-12-19 v2.4 Conditions: not, and, or. Reported by example (--verify,
+  twenty-nine examples say what their .out says). Can be read now:
+  - "If the cup is not red, ask why." fires when the cup is blue         cond.fol
+  - "When it rains and the door opens, do close the window." the parts
+    can come in separate sentences; fires when the last one comes        cond.fol
+  - "If the ball is red or the cup is red, say hello." any one way; it
+    does not fire again while it stays true                              cond.fol
+
+- 2026-12-19 v2.3 Pointing words. Reported by example (--verify, twenty-eight
+  examples say what their .out says). Can be read now:
+  - "The cup is here. The ball is on the table." "It is on the table."
+    it = the ball (the thing just talked about)                          refer.fol
+  - "The ball is round. It is red." in one line                          refer.fol
+  - "This cup is yellow. That cup is blue." this = the nearer one, that =
+    the farther one (the second cup)                                     refer.fol
+  - "It rains." stays as it is: that "it" is not a thing                 refer.fol
+  - "I move it to the box." it = the cup said last                       refer.fol
+  Rule sentences keep their own "it" (the thing in the condition).
+
+- 2026-12-19 v2.2 Rules and acts. Reported by example (--verify, twenty-seven
+  examples say what their .out says). Can be read now:
+  - "If the cup is red, put it on the table." waits; when the cup turns
+    red she puts it on the table and says why                             rule.fol
+  - "When it rains, do take a bike." / "When the door opens, ask who is
+    there." an event rule fires when a sentence says it ("It rains.")     rule.fol
+  - "What rules do you have?" "What did you do?" "Why did you put the cup
+    on the table?" -> because the cup is red                              rule.fol
+  do is only recorded. Acting in the world (trust, allowed scope) is the
+  frame's job, not the language's.
+  v2.1 (same after change) is above; the 8-step growth order is done.
+
+- 2026-12-19 v2.1 Same after change. Reported by example (--verify, twenty-six
+  examples say what their .out says). Can be read now:
+  - "I move the cup to the box." the cup was on the table, now at the box.
+    It is still the cup (red).                                            same.fol
+  - "I paint the cup blue." was red, now blue. It is still the cup.        same.fol
+  - "Another cup is green." a second cup with its own color; "What color
+    is the cup?" now asks which one; "the second cup" is that one         same.fol
+
+- 2026-12-19 v2.0 Number. Reported by example (--verify, twenty-five examples
+  say what their .out says). Can be read now:
+  - "Two cups are on the table." "There are three cups in the box."
+    "I have two cups." a number is how many things are in a place         number.fol
+  - "I put three more cups on the table." two + three = five               number.fol
+  - "I take one." / "I take six cups from the table." take what is there;
+    "cannot take six: only four cups there"                               number.fol
+  - "How many cups are on the table?" / "How many cups are there?" ->
+    seven (three box, four table) / "I do not know how many balls"        number.fol
+  - "Two and three is five." yes / "Two and three is six." no, it is five  number.fol
+  - "How many is five minus two?" three                                    number.fol
+  She counts what was put and taken; she does not guess a number.
+
+- 2026-12-19 v1.9 Seeing from another place. Reported by example (--verify,
+  twenty-four examples say what their .out says). Can be read now:
+  - "John is in front of you. The cup is on my left." (John speaks and
+    faces her) -> the cup is left of John, for me: right                  view.fol
+  - "The ball is on your left." is her own left                           view.fol
+  - "Is the cup on my left?" asked by Folly: no, it is on my right         view.fol
+  - "The book is on Mary's right." with no way known: she asks "Which way
+    does Mary face?", then "Mary is behind you. Mary faces you." and she
+    can place the book                                                    view.fol
+  A person who speaks to her faces her. In front of me / behind you use
+  that person's own side; "left of the table" is still the room's.
+  Also in this version: the state file is written beside, then swapped in
+  (atomic save), and the basic words grow to about 880 (see the entry
+  below; the examples' .out changed for that).
+
+- 2026-12-19 Basic words grow to about 880 (Simple English).
+  A cup is known from the start; a seven-year-old knows cup.
+  What grows is this house and these people: shogi, names, places.
+  Examples that asked "What is cup?" no longer ask; their .out
+  changed. after/before kept, duplicates and air-as-thing removed.
+  Verified: --verify, all twenty-three examples same.
+
 - 2026-12-19 v1.8 Other minds. Reported by example (--verify, twenty-three
   examples say what their .out says). Can be read now:
   - "Mary wants a red cup." "Mary thinks the cup is in the box." "Mary does

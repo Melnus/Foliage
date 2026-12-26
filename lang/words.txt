@@ -1,53 +1,119 @@
-# Foliage basic words. Simple English.
+# Foliage basic words. Simple English, about 880 words.
+# A cup is known from the start. What grows is this house, these people.
 # Words Folly knows from the start.
-# A word not here is not an error. It goes to the margin, and Folly asks.
+# Sections match foliage.py load_section():
+#   things + people -> SEED_THINGS (have a place in the room)
+#   others          -> NOT_THING   (actions, grammar, time, feeling, air)
 
 # people
-man woman boy girl child friend mother father sister brother
-teacher name people
+person people human man woman boy girl child kid baby
+friend family parent mother father mom dad sister brother son daughter
+husband wife uncle aunt cousin neighbor
+teacher student doctor nurse driver worker boss team group
+guest stranger user name
 
 # be and do
-is are was were am be been do does did have has had
-can could will would may must shall should
+is are was were am be been being
+do does did have has had
+can could will would may might must shall should
 
 # small words
 the a an and or but if because so than then
 i you he she we they me him her us them
+myself yourself himself herself itself ourselves themselves
 in on at to from with by for of about over under
+into onto out off through across along around between among against without within
+during since until while after before though although unless whether
 not no yes very too also just only more most
 this that these those it its my your his our their
 what who where when why how which
-all some any many much one two three first
+all some any many much few several every each both either neither other another such own
+one two three four five six seven eight nine ten hundred thousand zero half pair
+first third last
+yet still already almost even else maybe perhaps really quite enough
 
 # time
-day night morning today tomorrow yesterday now later soon
-time year week hour always often sometimes never again
+day night morning afternoon evening midnight noon
+today tomorrow yesterday now later soon early late
+time moment minute second hour week month year season
+spring summer autumn winter weekend holiday
+past future always often sometimes never again
+daily weekly monthly recent ago
 
 # go and move
-go goes went come came walk run sit stand sleep wake
-live stay leave arrive back way
-see look hear say said tell ask answer speak read write
-know think want like love give take make get put keep
-play work help eat drink buy open close start stop
-win lose meet wait bring carry show teach learn remember forget
+go goes went come came walk run jump climb fall drop
+sit stand stay leave arrive move turn push pull
+hold touch catch throw hit kick cut break fix build
+wear wash wipe cook bake breathe cry laugh smile nod
+see look watch hear listen feel smell taste notice
+say said tell ask answer speak talk chat call
+read write spell explain understand know think guess
+believe mean decide choose plan try need want wish hope expect trust doubt wonder imagine
+like give take make get put keep bring carry show
+teach learn remember forget
+play work help rest sleep wake live
+eat drink buy sell pay cost spend save order deliver
+meet wait greet invite visit join share borrow lend
+travel drive ride fly swim
+start stop win lose
+send receive reply type click tap press scroll swipe zoom
+open close paint color copy paste delete undo upload download install update
+connect disconnect pair charge scan record capture
+pause mute lock unlock allow block hide check search find seek
 
 # things
-thing book food water money phone mail bike game club
-school room home
-house door table chair bag paper word story song picture
-cat dog tree flower rain sun wind sea town shop
+thing object item stuff
+body head face eye ear nose mouth tooth hand finger arm leg foot hair skin heart blood voice
+home house apartment building room hall wall floor ceiling roof
+door window stair stairs mirror key lock
+kitchen bedroom bathroom bath shower toilet
+table chair desk sofa bed shelf drawer
+lamp box bag basket bottle cup glass mug bowl plate spoon fork knife pot pan
+towel soap brush broom trash bin
+food meal breakfast lunch dinner snack
+bread rice noodle soup meat fish egg milk cheese butter
+fruit apple banana orange lemon vegetable salad
+salt sugar oil tea coffee water juice ice cake
+clothes shirt pants dress coat jacket hat cap shoe sock glasses ring
+umbrella wallet cash coin ticket gift toy ball doll
+book paper notebook page letter envelope card stamp map sign note list rule
+word story song picture photo video audio music
+school classroom blackboard bell pen pencil marker
+club game tool hammer nail wire rope tape glue
+town city village street road bridge park garden yard farm
+shop store market mall cafe restaurant bank hospital clinic pharmacy library museum
+station airport train bus car taxi truck bike boat ship plane wheel engine fuel
+world earth sky sun moon star cloud rain snow wind storm thunder lightning fog
+fire smoke dust stone rock sand mud
+tree flower grass leaf wood branch seed plant
+cat dog bird animal horse cow sheep pig mouse bear lion fish bug ant bee
+sea wave river lake island hill mountain forest beach
+computer laptop tablet phone screen monitor keyboard speaker mic camera lens
+file folder document app program code web internet wifi network signal server cloud
+link button switch cable plug charger battery sensor mail
 
 # feeling
-happy sad bad good love angry afraid tired hungry
-thank please sorry hello
+happy sad bad good love angry afraid tired hungry thirsty
+glad joyful calm peaceful excited surprised shocked worried nervous scared
+lonely bored sleepy sick ill well healthy hurt pain sore dizzy stressed relaxed
+proud shy jealous kind gentle polite rude brave honest fair funny serious crazy
+thank please sorry hello hi bye goodbye welcome okay fine
 
 # how it is
-big small new old young long short high low
-hot cold warm easy hard fast slow
-same other right wrong true sure ready
-
-# more small words
-after before tomorrow yesterday today
+big small large little tall long short high low wide narrow thick thin deep shallow
+heavy light bright dark dim loud quiet noisy silent
+hot cold warm cool freezing dry wet
+clean dirty neat messy fresh stale
+sweet sour bitter salty spicy
+soft smooth rough sharp dull round square flat straight curved
+full empty shut broken whole single double
+new old young same right wrong true false real fake clear blurry
+easy hard simple complex fast slow
+safe dangerous strong weak rich poor cheap expensive
+free busy ready sure active idle public private local remote
+online offline secret
 
 # place
-here there front behind above below left right next beside far near up down side middle
+here there front behind above below left next beside far near
+up down side middle top bottom inside outside center edge corner
+north south east west ahead away

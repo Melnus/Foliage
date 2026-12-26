@@ -1,0 +1,35 @@
+Hi Folly.
+  scene start
+John: Two cups are on the table.
+  count: cup on table = two
+John: I put three more cups on the table.
+  put: cup on table: two + three = five
+Folly: How many cups are on the table?
+  five
+John: I take one.
+  take: cup on table: five - one = four
+Folly: How many cups are on the table?
+  four
+John: I take six cups from the table.
+  cannot take six: only four cups there
+John: There are three cups in the box.
+  count: cup in box = three
+Folly: How many cups are there?
+  seven (three box, four table)
+John: Two and three is five.
+  yes: two and three is five
+John: Two and three is six.
+  no: two and three is five, not six
+Folly: How many is five minus two?
+  three
+Folly: How many balls are there?
+  I do not know how many balls
+Later.
+  scene end. I keep the scene, not only the end.
+Folly: Is this a house?
+Folly: Where is the table?
+Folly: Where is the box?
+In my head:
+  nothing yet
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

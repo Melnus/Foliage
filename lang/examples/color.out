@@ -3,40 +3,30 @@ Hi Folly.
 John: The cup is red. The big cup is on the table.
   the cup is red
   the cup is big
-  see cup: I do not know it yet (1)
-  see cup: I do not know it yet (2)
 Folly: What color is the cup?
   cup is red
 John: The cup is blue.
   wait. the cup is red or blue?
-  see cup: I do not know it yet (3)
 Folly: Is the cup red or blue?
   ask the cup: red or blue
 John: The cup is blue.
   settled the cup is blue
-  see cup: I do not know it yet (4)
 Folly: What color is the cup?
   cup is blue
 John: The cup is not red.
   not so: the cup is not red
-  see cup: I do not know it yet (5)
   not: "The cup is not red" is not so
 John: The ball is round.
   the ball is round
-  see ball: I do not know it yet (1)
 Folly: Is the ball red?
   I do not know if the ball is red
 Folly: What size is the cup?
   cup is big
 Later.
   scene end. I keep the scene, not only the end.
-Folly: What is cup?
 In my head:
   nothing yet
 Links:
   cup - table 0.3
-In the margin:
-  cup (5)
-  ball (1)
 Scenes:
   day 1 feeling none 0.50 lines 1.00

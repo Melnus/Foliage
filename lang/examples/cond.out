@@ -1,0 +1,34 @@
+Hi Folly.
+  scene start
+John: If the cup is not red, ask why.
+  rule: when the cup is not red: ask why
+John: When it rains and the door opens, do close the window.
+  rule: when it rains and the door opens: do close the window
+John: If the ball is red or the cup is red, say hello.
+  rule: when the ball is red or the cup is red: say hello
+John: The cup is blue.
+  the cup is blue
+  rule fires: the cup is not red, so I ask
+Folly: Why?
+John: It rains.
+John: The door opens.
+  rule fires: it rains and the door opens, so I do: close the window
+John: The ball is red.
+  the ball is red
+  rule fires: the ball is red or the cup is red, so I say
+Folly: Hello.
+John: The cup is red.
+  wait. the cup is blue or red?
+Folly: What did you do?
+  folly ask why (because the cup is not red); folly do close the window (because it rains and the door opens); folly say hello (because the ball is red or the cup is red)
+Later.
+  scene end. I keep the scene, not only the end.
+Folly: Is the cup blue or red?
+Folly: Is this a house?
+In my head:
+  nothing yet
+Links:
+  door - window 0.3
+  ball - cup 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

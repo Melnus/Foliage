@@ -1,0 +1,29 @@
+Hi Folly.
+  scene start
+John: Kashiwa is in Chiba. Chiba is in Japan.
+Folly: Where is Kashiwa?
+  kashiwa in chiba in japan
+Folly: Is Kashiwa in Japan?
+  yes: kashiwa in chiba in japan
+John: We went to Kashiwa. The station in Kashiwa is big.
+  the station is big
+Folly: Where are we?
+  I do not know where we are
+John: This is Kashiwa.
+  here: this is kashiwa, in chiba, in japan
+Folly: Where are we?
+  in kashiwa, in chiba, in japan
+Folly: Are we in Japan?
+  yes: we are in kashiwa in chiba in japan
+Folly: Are we in Tokyo?
+  I do not know if we are in tokyo. We are in kashiwa
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  nothing yet
+Links:
+  chiba - kashiwa 0.3
+  chiba - japan 0.3
+  kashiwa - station 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

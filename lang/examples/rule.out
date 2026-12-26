@@ -1,0 +1,33 @@
+Hi Folly.
+  scene start
+John: If the cup is red, put it on the table.
+  rule: when the cup is red: put it on the table
+John: When it rains, do take a bike.
+  rule: when it rains: do take a bike
+John: When the door opens, ask who is there.
+  rule: when the door opens: ask who is there
+John: The cup is red.
+  the cup is red
+  rule fires: the cup is red, so I put the cup on the table
+  moved: the cup is now on table. It is still the cup (red).
+John: It rains.
+  rule fires: it rains, so I do: take a bike
+John: The door opens.
+  rule fires: the door opens, so I ask
+Folly: Who is there?
+Folly: What rules do you have?
+  when the cup is red: put it on the table; when it rains: do take a bike; when the door opens: ask who is there
+Folly: What did you do?
+  folly put the cup on the table (because the cup is red); folly do take a bike (because it rains); folly ask who is there (because the door opens)
+Folly: Why did you put the cup on the table?
+  because the cup is red
+Later.
+  scene end. I keep the scene, not only the end.
+Folly: Is this a house?
+Folly: Where is the table?
+In my head:
+  nothing yet
+Links:
+  cup - table 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

@@ -1,0 +1,28 @@
+Hi Folly.
+  scene start
+John: The cup is red. The cup is on the table.
+  the cup is red
+John: I move the cup to the box.
+  moved: the cup was on table, now at box. It is still the cup (red).
+Folly: What color is the cup?
+  cup is red
+John: I paint the cup blue.
+  painted: the cup was red, now blue. It is still the cup.
+Folly: Where is the cup?
+  cup at box
+John: Another cup is green.
+  the second cup is green
+Folly: What color is the cup?
+  which cup? the first cup is blue; the second cup is green
+Folly: What color is the second cup?
+  second cup is green
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  nothing yet
+Links:
+  cup - table 0.3
+  box - cup 0.3
+  blue - cup 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

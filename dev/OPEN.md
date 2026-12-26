@@ -60,3 +60,35 @@
   is wrong" (she can show both). Do people forget what others want at the
   same speed as lines? Names with no mind sentence are still unknown words.
   "he"/"she" is the last person named, which can be wrong: ask when two.
+- Views: a person who stops talking to her may turn away; "John turns
+  around" is not read. "In front of me" from a speaker whose place is not
+  told falls back to the room's front. Pointing words (this, that, over
+  there) from another person's place are not read.
+- Number: counts do not fade or get forgotten yet; do they stay when she
+  sleeps? "A few", "many", "half", "twice" are not numbers she reads.
+  Counts per place do not know that "the box" and "in the box" is one
+  place when the thing moves. Multiplying and dividing are not read.
+- Identity: the second cup is named inside as cuptwo; recalled scenes show
+  the inner name. "It" and "this one / that one" are not read. Two things
+  with the same color are told apart only by "another". Break, melt, grow
+  (a thing that stops being itself) are not read. Up to three of a kind.
+- Rules: "if not", "and / or" in a condition, "unless", and a rule that
+  needs a number ("when there are three cups") are not read. Acts are
+  only recorded; which acts are allowed, and when she must ask first,
+  belongs to the frame (trust, scope). Two rules that clash are both kept.
+  How to take a rule back ("Forget the rule about the cup.") is not read.
+- Pointing: when the last sentence has two things ("The ball is on the
+  table"), "it" is the first, which can be wrong. She says what she took;
+  no correction form yet ("No, the table."). "They", "these", "those",
+  "there" from another person's place, and pointing with no words are not read.
+- Conditions: "not" on an event (if it does not rain), "unless", brackets
+  and a mix like "A or B and C" beyond and-before-or, and a time limit
+  ("within a day") are not read. A not-known state ("the cup is not red"
+  when its color was never told) is false: she does not assume.
+- Minds: three deep (Mary thinks John thinks Sam wants) is not read; he/she
+  inside a mind is the last person named. Mary's idea is not checked
+  against John's later words.
+- Places: names are lower-cased inside; "Tokyo" and "tokyo" are one. No
+  names of the world are built in (nothing about Chiba or Japan is known
+  until told). "North of", distances between places, and a place that
+  has two parents (a city in two prefectures) are not read.

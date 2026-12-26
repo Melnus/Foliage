@@ -1,0 +1,29 @@
+Hi Folly.
+  scene start
+John: John thinks the cup is on the table.
+  John thinks: the cup is on the table (hers, not mine)
+John: Mary thinks John thinks the cup is in the box.
+  Mary thinks: John thinks the cup is in the box (their idea of John, not mine)
+    John's own: the cup is on the table (not the same)
+Folly: What does Mary think John thinks?
+  Mary thinks John thinks: the cup is in the box (their idea of John)
+Folly: Where does Mary think John thinks the cup is?
+  Mary thinks John thinks the cup is in box (their idea of John, not mine)
+Folly: Where does John think the cup is?
+  John thinks the cup is on table (hers, not mine)
+John: Mary knows John wants a red cup.
+  Mary knows: John wants a red cup (their idea of John, not mine)
+    I do not know what John's own mind says
+Folly: Does Mary know what John wants?
+  yes: Mary knows John wants a red cup
+Folly: Does Mary know what Sam wants?
+  I do not know if Mary knows. I was not told
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  nothing yet
+Links:
+  cup - table 0.3
+  box - cup 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

@@ -19,7 +19,7 @@ import math
 import hashlib
 from collections import Counter
 
-VERSION = "1.8"
+VERSION = "2.6"
 
 # Words Folly knows from the start: words.txt, Simple English.
 def load_basic():
@@ -114,6 +114,20 @@ GUESS_ASK = 0.6      # ask "Is this a house?" when a guess is this strong
 GUESS_STEP = 0.3     # each expected word seen adds this to a guess
 GUESS_NIGHT = 0.5    # a guess left alone fades in sleep
 
+# Numbers: counting words, as a child has them first.
+NUMS = {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+        "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "a": 1, "an": 1}
+NUM_NAME = ["zero", "one", "two", "three", "four", "five", "six", "seven",
+            "eight", "nine", "ten"]
+NUMW = "|".join(sorted(NUMS, key=len, reverse=True)) + r"|\d+"
+
+def num_of(w):
+    w = w.lower()
+    return NUMS[w] if w in NUMS else int(w)
+
+def num_say(n):
+    return NUM_NAME[n] if 0 <= n < len(NUM_NAME) else str(n)
+
 FEELING = {"happy", "bad", "good", "love", "sad"}
 # Things have a shape and a place. Air words have none:
 # feeling, time, wish. They hang over the whole scene.
@@ -161,6 +175,23 @@ class Foliage:
         self.minds = {}          # person -> [{"kind","text","neg","w"}]: theirs, not mine
         self.last_person = None  # who he / she is
         self.persons = []        # people she knows by name (lower case)
+        self.placenames = []     # names of places: kashiwa, chiba (lower case)
+        self.name_seen = {}      # place name -> how often it came up
+        self.here = None         # the place name she was told she is in
+        self.here_asked = []     # names she already asked about: Is this Kashiwa?
+        self.focus = []          # what was just talked about: it = the first of these
+        self.rules = []          # {"when","kind","arg","w","state"}: told, never made up
+        self.acts = []           # what she did, and why
+        self.instances = {}      # cuptwo -> {"thing": "cup", "n": 2}: another cup
+        self.counts = {}         # thing -> {place or owner: how many}
+        self.last_count = None   # (thing, place): what "I take one." means
+        self.talkers = []        # people who have spoken to her: they face her
+        self.heading = {}        # person -> {"toward": name}: which way she faces
+        self.own = []            # relations said from a person's own side
+        self.poss = []           # of those, said with a name: on Mary's left
+        self.facing_wait = []    # [x, prep, person]: placed once she knows the way
+        self._own_new = []
+        self._poss_new = []
         self.speaker = None
         self.known = []          # words whose place from Folly is known, not guessed
         self.last_event = None   # the event before this one in the scene
@@ -175,7 +206,7 @@ class Foliage:
     # ----- state -----
     FIELDS = ("dictionary", "margin", "margin_lines", "margin_weight",
               "margin_keep", "scene", "scene_feeling", "scene_words",
-              "scene_claims", "mismatch", "denied", "scenes", "links", "place", "things", "relations", "props", "timeline", "before", "causes", "minds", "persons", "known", "frame_guess",
+              "scene_claims", "mismatch", "denied", "scenes", "links", "place", "things", "relations", "props", "timeline", "before", "causes", "minds", "persons", "focus", "rules", "acts", "instances", "placenames", "name_seen", "here", "here_asked", "counts", "last_count", "talkers", "heading", "own", "poss", "facing_wait", "known", "frame_guess",
               "frame_kind", "frame_asked", "where_asked", "day")
 
     def save(self):
@@ -185,8 +216,14 @@ class Foliage:
         data["margin"] = dict(self.margin)
         data["things"] = sorted(self.things)
         data["seen_today"] = sorted(self.seen_today)
-        with open(self.state_path, "w", encoding="utf-8") as f:
+        # Write beside the state file, then swap it in. Forgetting is
+        # the design; a half-written state file is only an accident.
+        tmp_path = self.state_path + ".tmp"
+        with open(tmp_path, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=1)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, self.state_path)
 
     def load(self):
         with open(self.state_path, encoding="utf-8") as f:
@@ -307,6 +344,9 @@ class Foliage:
             self.minds[who] = [m for m in self.minds[who] if m["w"] >= GONE]
             if not self.minds[who]:
                 del self.minds[who]
+        for r in self.rules:          # a rule is kept longer than a line
+            r["w"] = round(r["w"] * FEELING_NIGHT ** days, 3)
+        self.rules = [r for r in self.rules if r["w"] >= GONE]
         for c in self.causes:        # a reason fades like the lines that said it
             c["w"] = round(c["w"] * LINES_NIGHT ** days, 3)
         self.causes = [c for c in self.causes if c["w"] >= GONE]
@@ -363,6 +403,9 @@ class Foliage:
                       if word not in k.split("|")}
         known = self.dictionary.pop(word, None) is not None
         self.props.pop(word, None)
+        self.counts.pop(word, None)
+        self.rules = [r for r in self.rules
+                      if word not in r["when"].split() and word not in r["arg"].split()]
         gone = {e["text"] for e in self.timeline if word in e["text"].split()}
         self.timeline = [e for e in self.timeline if e["text"] not in gone]
         self.before = [b for b in self.before if b[0] not in gone and b[1] not in gone]
@@ -532,8 +575,13 @@ class Foliage:
             "near": (0.4, 0, 0), "next to": (0.4, 0, 0),
             "behind": (0, -0.4, 0), "in front of": (0, 0.4, 0),
             "left of": (-0.4, 0, 0), "right of": (0.4, 0, 0)}
+    SIDES = ("in front of", "behind", "left of", "right of")
     PREP_RE = ("in front of|next to|to the left of|to the right of|left of|"
                "right of|behind|above|below|under|over|near|by|on|in|at")
+
+    def pname(self, w):
+        """A name she knows is written as a name: john -> John."""
+        return w.capitalize() if w in self.persons else w
 
     def anchor_of(self, word, speaker):
         """I and me are the one who speaks. You is Folly. Folly is the origin."""
@@ -541,7 +589,7 @@ class Foliage:
             return speaker or None
         if word in ("you", "folly"):
             return "Folly"
-        return self.stem(word)
+        return self.pname(self.stem(word))
 
     def relations_in(self, text, speaker=""):
         """Prepositions place things: flowers on the table, book in the bag,
@@ -550,7 +598,8 @@ class Foliage:
         for m in re.finditer(
                 r"(?:the |a |an |my |your )?([a-z]+) "
                 r"(?:is |are |was |sits |stands |lies )?"
-                r"(" + self.PREP_RE + r") (?:the |a |an |my |your )?([a-z]+)",
+                r"(" + self.PREP_RE + r") (?:the |a |an |my |your )?([a-z]+)"
+                r"(?![a-z]*'s (?:left|right))",
                 text.lower()):
             x, prep, y = m.groups()
             prep = prep.replace("to the ", "")
@@ -560,7 +609,31 @@ class Foliage:
                 continue
             anchor = self.anchor_of(y, speaker)
             if anchor:
-                out.append([self.stem(x), prep, anchor])
+                rel = [self.pname(self.stem(x)), prep, anchor]
+                out.append(rel)
+                if y in ("i", "me", "you", "we", "us") and prep in self.SIDES:
+                    self._own_new.append(rel)       # in front of me: my front
+        # on John's left / on my left / to your right: from that person's side
+        for m in re.finditer(
+                r"(?:the |a |an )?([a-z]+) (?:is |are |sits |stands |lies )?(?:on|to|at) "
+                r"(my|your|[a-z]+'s) (left|right)\b", text.lower()):
+            x, owner, side = m.groups()
+            if x in NOT_THING or x in ("i", "me", "you", "we", "us", "it"):
+                continue
+            if owner == "my":
+                who = speaker or None
+            elif owner == "your":
+                who = "Folly"
+            else:
+                who = owner[:-2]
+                if who not in self.persons:
+                    self.persons.append(who)
+                who = self.pname(who)
+            if who:
+                rel = [self.pname(self.stem(x)), side + " of", who]
+                out.append(rel)
+                self._own_new.append(rel)
+                self._poss_new.append(rel)
         for m in re.finditer(r"(?:the |a |an )?([a-z]+) (?:is|are) (here|there)\b",
                              text.lower()):
             x, where = m.groups()
@@ -591,6 +664,30 @@ class Foliage:
             if k in KINDS and k not in self.frame_asked:
                 self.frame_asked.append(k)
             out.append(f"  ask this: is it a {k}")
+            return True
+        q = re.match(r"Is this ([A-Z][a-z]+)\?$", text)
+        if q:
+            n = q.group(1).lower()
+            if n not in self.here_asked:
+                self.here_asked.append(n)
+            out.append(f"  ask this: is it {n}")
+            return True
+        m = re.match(r"(?:This is|We are in|I am in|Here is) (not )?([A-Z][a-z]+)\.?$", text)
+        if m and m.group(2).lower() not in BASIC and m.group(2).lower() not in self.persons \
+                and m.group(2) != "Folly":
+            n = m.group(2).lower()
+            if n not in self.placenames:
+                self.placenames.append(n)
+            if m.group(1):
+                if n not in self.here_asked:
+                    self.here_asked.append(n)
+                if self.here == n:
+                    self.here = None
+                out.append(f"  not here: this is not {n}")
+            else:
+                self.here = n
+                up = self.up_chain(n)
+                out.append(f"  here: this is {n}" + (f", in " + ", in ".join(up[1:]) if len(up) > 1 else ""))
             return True
         m = re.match(r"(?:This|Here) is (not )?an? ([a-z]+)\.?$", text) or \
             re.match(r"(?:We|I) (?:am|are) (?:in|at) (?:the |a |an )?([a-z]+)\.?$", text)
@@ -632,6 +729,43 @@ class Foliage:
     def is_known(self, w):
         return w == "Folly" or w in self.known
 
+    def heading_of(self, p):
+        """Which way a person faces: [x, y], or None if she does not know.
+        Folly faces front. Someone who speaks to her faces her.
+        Someone told to face a thing faces it."""
+        if p == "Folly":
+            return [0.0, 1.0]
+        h = self.heading.get(p)
+        target = None
+        if h and "toward" in h:
+            target = h["toward"]
+        elif p in self.talkers:
+            target = "Folly"
+        if not target or not self.is_known(p):
+            return None
+        if target != "Folly" and not self.is_known(target):
+            return None
+        a = self.place.get(p)
+        b = [0.0, 0.0, 0.0] if target == "Folly" else self.place.get(target)
+        if not a or not b:
+            return None
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        n = math.hypot(dx, dy)
+        return [dx / n, dy / n] if n > 1e-6 else None
+
+    def side_of(self, x, p):
+        """left / right / front / behind of x, from the side of person p. None if unknown."""
+        h = self.heading_of(p)
+        if h is None or not self.is_known(x) or not self.is_known(p):
+            return None
+        a = [0.0, 0.0] if p == "Folly" else self.place[p][:2]
+        r = [self.place[x][0] - a[0], self.place[x][1] - a[1]]
+        left = r[0] * -h[1] + r[1] * h[0]
+        front = r[0] * h[0] + r[1] * h[1]
+        if abs(left) >= abs(front):
+            return "left" if left > 0 else "right"
+        return "front" if front > 0 else "behind"
+
     def place_relation(self, x, prep, y):
         """Put x where the preposition says, from its anchor y.
         If the anchor itself is not known, x is only as known as y:
@@ -646,6 +780,19 @@ class Foliage:
             self.put(x, 3.5)               # far, but which way is not said
             return
         v = self.DIRS.get(prep, (0.3, 0.2, 0))
+        if [x, prep, y] in self.own and prep in self.SIDES:
+            h = self.heading_of(y)           # from y's own side, not mine
+            if h is None and [x, prep, y] in self.poss:
+                if y != "Folly" and [x, prep, y] not in self.facing_wait:
+                    self.facing_wait.append([x, prep, y])
+                return                       # she asks which way y faces
+            lf = (-h[1], h[0]) if h else None
+            v = None if h is None else {"in front of": (h[0] * 0.4, h[1] * 0.4, 0),
+                 "behind": (-h[0] * 0.4, -h[1] * 0.4, 0),
+                 "left of": (lf[0] * 0.4, lf[1] * 0.4, 0),
+                 "right of": (-lf[0] * 0.4, -lf[1] * 0.4, 0)}[prep]
+            if v is None:
+                v = self.DIRS.get(prep, (0.3, 0.2, 0))   # no way known: the room's way
         if y == "Folly" and prep == "near":
             v = (0.0, 0.5, 0.0)          # near me: just in front
         self.place[x] = [round(a[i] + v[i], 3) for i in range(3)]
@@ -662,6 +809,8 @@ class Foliage:
     def props_in(self, text):
         """[thing, kind, value, not] from "The cup is red." and "the big red cup"."""
         low = text.lower()
+        # "the station in Kashiwa is big": the station is big, not Kashiwa
+        low = re.sub(r"\b([a-z]+) (?:in|at|on|near|by|under) (?:the |a |an )?[a-z]+(?= (?:is|are) )", r"\1", low)
         out = []
         for m in re.finditer(r"(?:the |a |an |my |your )?([a-z]+) (?:is|are) (not )?(" + self.ADJ + r")\b", low):
             x, neg, v = m.groups()
@@ -849,7 +998,7 @@ class Foliage:
         """Why do I not go today? / What happened because I am tired?"""
         m = re.match(r"Why (.+)\?$", text)
         if m:
-            got = self.reasons(m.group(1))
+            got = self.reasons(re.sub(r"\byou\b", "folly", m.group(1)))
             out.append("  because " + self.chain_text(got) if got
                        else f"  I do not know the reason: {m.group(1)}")
             return True
@@ -907,14 +1056,38 @@ class Foliage:
                 self.persons.append(who.lower())
         elif who != "Folly":
             self.last_person = who if subj == "I" else self.last_person
+        raw_rest = rest
         rest = self.clause(rest)
         entry = {"kind": kind, "text": rest, "neg": neg, "w": 1.0}
+        inner = self.is_mind(raw_rest) if kind in ("think", "know", "say") else None
+        if inner:                       # a mind inside a mind: Mary thinks John thinks ...
+            isubj, ineg, ikind, irest = inner
+            iwho = self.who(isubj)
+            if iwho and iwho != who:
+                entry["of"], entry["kind2"] = iwho, ikind
+                entry["neg2"], entry["text2"] = ineg, self.clause(irest)
         known = self.minds.setdefault(who, [])
         for m in known:
             if m["kind"] == kind and m["text"] == rest and m["neg"] == neg:
                 m["w"] = 1.0
                 return not mine
         known.append(entry)
+        if entry.get("of"):
+            self.last_person = entry["of"]
+            v2 = ("does not " if entry["neg2"] else "") + (
+                {"want": "want", "think": "think", "know": "know", "say": "say"}[entry["kind2"]])
+            out.append(f"  {who} {'thinks' if kind == 'think' else kind + 's'}: "
+                       f"{entry['of']} {v2}{'s' if not entry['neg2'] else ''} {entry['text2']}"
+                       f" (their idea of {entry['of']}, not mine)")
+            own = [e for e in self.minds.get(entry["of"], []) if e["kind"] == entry["kind2"]
+                   and "of" not in e]
+            if own:
+                same = any(self.content(e["text"]) == self.content(entry["text2"]) for e in own)
+                out.append(f"    {entry['of']}'s own: " + "; ".join(e["text"] for e in own)
+                           + ("" if same else " (not the same)"))
+            else:
+                out.append(f"    I do not know what {entry['of']}'s own mind says")
+            return not mine
         if not mine:                                    # a wish is already said by the claim
             if kind == "say":
                 v = "did not say" if neg else "said"
@@ -937,6 +1110,32 @@ class Foliage:
             out.append(f"  {who} {self.VERB[k]}: " + "; ".join(got) if got
                        else f"  I do not know what {who} {'said' if k == 'say' else k + 's'}")
             return True
+        m = re.match(r"Where does ([A-Z][a-z]+) (?:think|believe) ([A-Z][a-z]+) thinks? "
+                     r"(?:the |a |an )?([a-z]+) is\?$", text)
+        if m:
+            who, of, x = m.group(1), m.group(2), self.stem(m.group(3))
+            for e in self.minds.get(who, []):
+                if e.get("of") == of and e.get("kind2") == "think" and not e["neg2"]:
+                    for a, prep, b in self.relations_in(e["text2"]):
+                        if a == x:
+                            out.append(f"  {who} thinks {of} thinks the {x} is {prep} {b} (their idea of {of}, not mine)")
+                            return True
+            out.append(f"  I do not know where {who} thinks {of} thinks the {x} is")
+            return True
+        m = re.match(r"What does ([A-Z][a-z]+) (think|know|believe) ([A-Z][a-z]+) (thinks|knows|wants|believes)\?$", text)
+        if m:
+            who, of, k2 = m.group(1), m.group(3), self.KIND[m.group(4)]
+            got = [e["text2"] for e in self.minds.get(who, []) if e.get("of") == of and e.get("kind2") == k2]
+            out.append(f"  {who} thinks {of} {m.group(4)}: " + "; ".join(got) + f" (their idea of {of})" if got
+                       else f"  I do not know what {who} thinks {of} {m.group(4)}")
+            return True
+        m = re.match(r"Does ([A-Z][a-z]+) (know|think) what ([A-Z][a-z]+) (wants|thinks|knows)\?$", text)
+        if m:
+            who, of, k2 = m.group(1), m.group(3), self.KIND[m.group(4)]
+            got = [e["text2"] for e in self.minds.get(who, []) if e.get("of") == of and e.get("kind2") == k2]
+            out.append(f"  yes: {who} {m.group(2)}s {of} {m.group(4)} " + "; ".join(got) if got
+                       else f"  I do not know if {who} {m.group(2)}s. I was not told")
+            return True
         m = re.match(r"Where does ([A-Z][a-z]+) (think|believe) (?:the |a |an )?([a-z]+) is\?$", text)
         if m:
             who, x = m.group(1), self.stem(m.group(3))
@@ -948,9 +1147,32 @@ class Foliage:
                             return True
             out.append(f"  I do not know where {who} thinks the {x} is")
             return True
-        m = re.match(r"Where is (?:the |a |an )?([a-z]+)\?$", text)
+        m = re.match(r"Where are we\?$", text)
         if m:
-            x = self.stem(m.group(1))
+            if self.here:
+                up = self.up_chain(self.here)
+                out.append("  in " + ", in ".join(up))
+            else:
+                out.append("  I do not know where we are")
+            return True
+        m = re.match(r"Are we in ([A-Z][a-z]+)\?$", text)
+        if m:
+            n = m.group(1).lower()
+            if not self.here:
+                out.append(f"  I do not know if we are in {n}. I do not know where we are")
+            elif n in self.up_chain(self.here):
+                out.append(f"  yes: " + " in ".join(["we are"] + self.up_chain(self.here)[:self.up_chain(self.here).index(n) + 1]))
+            else:
+                out.append(f"  I do not know if we are in {n}. We are in {self.here}")
+            return True
+        m = re.match(r"Where is (?:the |a |an )?([A-Za-z]+)\?$", text)
+        if m:
+            x = self.stem(m.group(1).lower())
+            if x in self.placenames:
+                up = self.up_chain(x)
+                out.append("  " + " in ".join(up) if len(up) > 1
+                           else f"  I do not know where {x} is")
+                return True
             got = [f"{a} {p} {b}" for a, p, b in self.relations if a == x]
             out.append("  " + "; ".join(got) if got else f"  I do not know where the {x} is")
             return True
@@ -977,6 +1199,484 @@ class Foliage:
             out.append("  " + ", ".join(sorted(set(got))) if got else "  I do not know who")
             return True
         return False
+
+    # ----- place names and what is inside what ------------------------
+    NAME_PATTERNS = (r"\b([A-Z][a-z]+) is (?:in|at|near|inside) (?:the )?([A-Z][a-z]+)",
+                     r"\b(?:in|at|to|from|near|inside) (?:the )?([A-Z][a-z]+)",
+                     r"\b(?:This is|We are in|I am in|Here is) ([A-Z][a-z]+)")
+
+    def register_names(self, text):
+        """Kashiwa is in Chiba. We went to Kashiwa. A name used as a place is a
+        place name: not a word to ask about, and something to place."""
+        for pat in self.NAME_PATTERNS:
+            for m in re.finditer(pat, text):
+                for g in m.groups():
+                    w = g.lower()
+                    if w in self.persons or w in BASIC or w == "folly":
+                        continue
+                    if w not in self.placenames:
+                        self.placenames.append(w)
+                    self.name_seen[w] = self.name_seen.get(w, 0) + 1
+
+    def up_chain(self, name):
+        """kashiwa in chiba in japan: follow "in" upward."""
+        chain, seen = [name], {name}
+        while True:
+            nxt = next((b for a, p, b in self.relations if a == chain[-1] and p == "in"
+                        and b not in seen), None)
+            if not nxt:
+                return chain
+            chain.append(nxt)
+            seen.add(nxt)
+
+    # ----- it, this, that: pointing words ----------------------------
+    WEATHER = {"rain", "rains", "rained", "snow", "snows", "snowed", "is", "was"}
+
+    def kind_keys(self, thing):
+        return [thing] + sorted(k for k, v in self.instances.items() if v["thing"] == thing)
+
+    def resolve_refs(self, text, out):
+        """it = the thing just talked about. this cup is the nearer one,
+        that cup the farther one. If she cannot tell, she says so."""
+        notes = []
+
+        def show(k):
+            return self.pretty(k)
+
+        def near_far(m):
+            which, noun = m.group(1).lower(), m.group(2).lower()
+            if noun == "one":
+                cands = [f for f in self.focus if f in self.place]
+                pool = sorted(set(cands), key=lambda k: self._radius(k) or 9)
+            else:
+                thing = self.thing_word(noun)
+                if thing not in self.things and thing not in self.instances:
+                    return m.group(0)
+                pool = [k for k in self.kind_keys(thing) if k in self.place]
+            if not pool:
+                notes.append(f"  {which} {noun}: I do not know which one")
+                return m.group(0)
+            pool.sort(key=lambda k: self._radius(k) or 9)
+            pick = pool[0] if which == "this" else pool[-1]
+            notes.append(f"  {which} {noun} = the {show(pick)}")
+            return pick
+
+        parts = re.split(r"(?<=[.!?]) +", text)
+        keep = [bool(re.match(self.RULE_RE, x.strip().rstrip("."), re.I)) for x in parts]
+        parts = [x if k else re.sub(r"\b(this|that) (one|[a-z]+)\b", near_far, x, flags=re.I)
+                 for x, k in zip(parts, keep)]
+        text = " ".join(parts)
+
+        def it(m):
+            if not self.focus:
+                notes.append("  it: I do not know what it is")
+                return m.group(0)
+            notes.append(f"  it = the {show(self.focus[0])}")
+            return m.group(1) + self.focus[0]
+
+        # only where "it" is a thing: it is red / it is on the table / move it / is it red
+        parts = re.split(r"(?<=[.!?]) +", text)
+        text = " ".join(x if re.match(self.RULE_RE, x.strip().rstrip("."), re.I)
+                        else self._it_sub(x, it) for x in parts)
+        for n in notes:
+            out.append(n)
+        return text
+
+    def _it_sub(self, text, it):
+        pats = [r"(^|, |and |then |\. )(?:It|it)(?= (?:is|are) (?:not )?(?:" + self.ADJ + r"|on|in|at|under|by|near)\b)",
+                r"((?:move|moves|moved|put|puts|take|takes|paint|paints|carry|carries) )it\b",
+                r"(\bIs )it(?= (?:" + self.ADJ + r")\b)",
+                r"((?:Where|What \w+) (?:is|are) )it\b"]
+        for pat in pats:
+            text = re.sub(pat, it, text)
+        return text
+
+    def update_focus(self, world):
+        """What the last sentence was about, subject first."""
+        found = []
+        for sent in self.split(world):
+            if sent.strip().endswith("?"):
+                continue
+            ents = [x for x, k, v, n in self.props_in(sent)]
+            ents += [x for x, p, y in self.relations_in(sent)]
+            ents += [y for x, p, y in self.relations_in(sent)
+                     if y != "Folly" and y[0].islower()]
+            ents += [w for w in self.things_in(sent) if w not in self.persons]
+            ents = [e for e in ents if e and e[0].islower() and e not in NOT_THING]
+            seen = []
+            for e in ents:
+                if e not in seen:
+                    seen.append(e)
+            if seen:
+                found = seen
+        if found:
+            self.focus = found[:4]
+
+    # ----- rules and acts: When / If ..., put / ask / do ... -----
+    RULE_RE = r"^(?:When|If|Whenever) (.+?), (put|ask|do|say) (.+)$"
+
+    def cond_state(self, cond):
+        """What the condition says about the room, if it is about the room:
+        [("prop", thing, kind, value, neg) or ("rel", x, prep, y, neg)]. [] if it is an event."""
+        low = cond.lower()
+        items = [("prop", x, kind, v, neg) for x, kind, v, neg in self.props_in(low)]
+        neg = bool(re.search(r"\b(?:is|are) not\b", low))
+        items += [("rel", a, p, b, neg) for a, p, b in self.relations_in(low)]
+        return items
+
+    def cond_holds(self, items):
+        for it in items:
+            if it[0] == "prop":
+                _, x, kind, v, neg = it
+                d = self.props.get(x, {}).get(kind)
+                cur = d["value"] if d else None
+                if neg and not (cur and cur != v):
+                    return False
+                if not neg and cur != v:
+                    return False
+            else:
+                here = [it[1], it[2], it[3]] in self.relations
+                if here == it[4]:
+                    return False
+        return bool(items)
+
+    def cond_alts(self, cond):
+        """A or B and C -> [[A], [B, C]]: any of the ways, each all together."""
+        return [[a.strip() for a in alt.split(" and ") if a.strip()]
+                for alt in cond.split(" or ") if alt.strip()]
+
+    def cond_now(self, rule, text):
+        """Is the whole condition true now? Returns (true, items of what held).
+        What happens is remembered until the rest of its "and" happens too."""
+        seen = rule.setdefault("seen", [])
+        held, ok_any = [], False
+        for alt in self.cond_alts(rule["when"]):
+            ok = True
+            items_here = []
+            for atom in alt:
+                items = self.cond_state(atom)
+                if items:
+                    if not self.cond_holds(items):
+                        ok = False
+                    items_here += items
+                else:
+                    want = self.content(atom)
+                    if text is not None and want and want <= self.content(text) and atom not in seen:
+                        seen.append(atom)
+                    if atom not in seen:
+                        ok = False
+            if ok:
+                ok_any, held = True, items_here
+                break
+        return ok_any, held
+
+    def read_rule(self, text, out):
+        """When it rains, do take a bike. If the cup is red, put it on the table.
+        A condition can say not, and, or."""
+        t = text.strip().rstrip(".")
+        m = re.match(self.RULE_RE, t, re.I)
+        if not m:
+            return False
+        cond, kind, arg = self.clause(m.group(1)), m.group(2).lower(), m.group(3).strip()
+        for r in self.rules:
+            if r["when"] == cond and r["kind"] == kind and r["arg"] == arg:
+                r["w"] = 1.0
+                return True
+        rule = {"when": cond, "kind": kind, "arg": arg, "w": 1.0, "state": False, "seen": []}
+        now, items = self.cond_now(rule, None)
+        rule["state"] = now
+        self.rules.append(rule)
+        out.append(f"  rule: when {cond}: {kind} {arg}")
+        if now:                            # already true: do it now, once
+            self.fire(rule, items, out)
+        return True
+
+    def fire(self, rule, items, out):
+        rule["w"] = 1.0
+        kind, arg = rule["kind"], rule["arg"]
+        because = rule["when"]
+        subject = next((it[1] for it in items), None)
+        if kind == "put":
+            m = re.match(r"^(?:the |my )?([a-z]+) (on|in|under|by|to|onto|into) "
+                         r"(?:the |a |an )?([a-z]+)$", arg)
+            if not m:
+                out.append(f"  rule: I do not know how to put: {arg}")
+                return
+            x = subject if m.group(1) == "it" else self.thing_word(m.group(1))
+            if not x:
+                out.append(f"  rule: I do not know what it is: {arg}")
+                return
+            out.append(f"  rule fires: {because}, so I put the {x} {m.group(2)} the {m.group(3)}")
+            self.move_thing(x, self.CHANGE_PREP[m.group(2)], self.pname(self.stem(m.group(3))), out)
+            did = f"folly put the {x} {m.group(2)} the {m.group(3)}"
+        elif kind == "ask":
+            q = arg[0].upper() + arg[1:]
+            out.append(f"  rule fires: {because}, so I ask")
+            out.append(f"Folly: {q}?")
+            did = f"folly ask {arg}"
+        elif kind == "say":
+            out.append(f"  rule fires: {because}, so I say")
+            out.append(f"Folly: {arg[0].upper() + arg[1:]}.")
+            did = f"folly say {arg}"
+        else:
+            out.append(f"  rule fires: {because}, so I do: {arg}")
+            did = f"folly do {arg}"
+        self.acts.append({"what": did, "why": because, "day": self.day})
+        self.causes.append({"cause": because, "effect": did, "w": 1.0})
+
+    def run_rules(self, text, out):
+        """After a sentence: rules about what happened, and rules about the room.
+        A rule fires when its whole condition turns true, not while it stays true."""
+        for rule in self.rules:
+            now, items = self.cond_now(rule, text)
+            if now and not rule["state"]:
+                self.fire(rule, items, out)
+                if rule["seen"]:           # what happened is spent; the room stays
+                    rule["seen"] = []
+                    now = bool(self.cond_now(rule, None)[0])
+            rule["state"] = now
+
+    def ask_rules(self, text, out):
+        if re.match(r"^What rules do you have\?$", text):
+            out.append("  " + "; ".join(f"when {r['when']}: {r['kind']} {r['arg']}" for r in self.rules)
+                       if self.rules else "  I have no rules")
+            return True
+        if re.match(r"^What did you do\?$", text):
+            out.append("  " + "; ".join(a["what"] + f" (because {a['why']})" for a in self.acts)
+                       if self.acts else "  I did nothing")
+            return True
+        return False
+
+    # ----- same after change: moved, painted, and another one -----
+    def name_instances(self, text):
+        """Another cup is a second cup, with a name of its own. "The other
+        cup" and "the second cup" are that one. "The cup" stays the first."""
+        def sub(m):
+            word, thing = m.group(1).lower(), self.thing_word(m.group(2))
+            mine = [k for k, v in self.instances.items() if v["thing"] == thing]
+            if word in ("another", "a second"):
+                n = len(mine) + 2
+                key = thing + NUM_NAME[n]
+                self.instances[key] = {"thing": thing, "n": n}
+                return key
+            if word in ("the second", "the other") and mine:
+                return sorted(mine)[0]
+            if word == "the first" and mine:
+                return thing
+            return m.group(0)
+        return re.sub(r"\b(another|a second|the second|the other|the first) ([a-z]+)\b",
+                      sub, text, flags=re.I)
+
+    def pretty(self, line):
+        """cuptwo is the second cup, for people."""
+        for key, v in self.instances.items():
+            line = re.sub(r"\bthe " + key + r"\b", f"the {NUM_NAME[v['n']].replace('two','second').replace('three','third')} {v['thing']}", line)
+            line = re.sub(r"\b" + key + r"\b", f"{NUM_NAME[v['n']].replace('two','second').replace('three','third')} {v['thing']}", line)
+        return line
+
+    CHANGE_PREP = {"to": "at", "onto": "on", "into": "in", "on": "on", "in": "in",
+                   "under": "under", "by": "by"}
+
+    def move_thing(self, x, prep, dest, out):
+        new = [x, prep, dest]
+        old = [r for r in self.relations if r[0] == x and r != new]
+        self.relations = [r for r in self.relations if r[0] != x]
+        self.relations.append(new)
+        self.things.add(x)
+        self.place_relation(x, prep, dest)
+        had = ", ".join(f"{p} {b}" for _, p, b in old)
+        props = [d["value"] for d in self.props.get(x, {}).values() if d.get("value")]
+        tail = f" It is still the {x}" + (f" ({', '.join(props)})." if props else ".")
+        out.append(f"  moved: the {x} " + (f"was {had}, now {prep} {dest}." if old
+                                          else f"is now {prep} {dest}.") + tail)
+
+    def read_change(self, text, out):
+        """I move the cup to the box. / I paint the cup blue. It is still the cup."""
+        t = text.strip().rstrip(".")
+        m = re.match(r"^(?:I|[A-Z][a-z]+) (?:move|moves|moved|carry|carries|carried|put|puts) "
+                     r"(?:the |my )([a-z]+) (to|onto|into|on|in|under|by) (?:the |a |an )?([a-z]+)$", t)
+        if m:
+            self.move_thing(self.thing_word(m.group(1)), self.CHANGE_PREP[m.group(2)],
+                            self.pname(self.stem(m.group(3))), out)
+            return True
+        m = re.match(r"^(?:I|[A-Z][a-z]+) (?:paint|paints|painted|color|colors) (?:the |my )?([a-z]+) ("
+                     + self.ADJ + r")$", t)
+        if m and VALUE_OF[m.group(2).lower()] == "color":
+            x, v = self.thing_word(m.group(1)), m.group(2).lower()
+            d = self.props.setdefault(x, {}).get("color")
+            if d and d.get("value") and d["value"] != v:
+                was = d["value"]
+                d.update({"value": v, "cands": [v], "asked": False})
+                d.setdefault("was", []).append(was)
+                out.append(f"  painted: the {x} was {was}, now {v}. It is still the {x}.")
+            else:
+                self.props[x]["color"] = {"value": v, "cands": [v], "asked": False}
+                out.append(f"  painted: the {x} is {v}")
+            self.things.add(x)
+            return True
+        return False
+
+    # ----- how many: a number is how many things are in a place -----
+    def thing_word(self, w):
+        w = w.lower()
+        st = self.stem(w)
+        return st if st != w else (w[:-1] if w.endswith("s") and len(w) > 3 else w)
+
+    def place_word(self, w):
+        return self.pname(self.stem(w.lower()))
+
+    def plural(self, thing, n):
+        return thing if n == 1 else thing + "s"
+
+    def read_count(self, text, out):
+        """Two cups are on the table. / I put three more cups on the table. /
+        I take one. / Two and three is five."""
+        t = text.strip().rstrip(".")
+        m = re.match(r"^(?:There (?:is|are) )?(" + NUMW + r") ([a-z]+) (?:(?:is|are) )?"
+                     r"(on|in|at|under|by) (?:the |a |an )?([a-z]+)$", t, re.I)
+        if m and m.group(2).lower() not in NUMS:
+            n, thing, where = num_of(m.group(1)), self.thing_word(m.group(2)), self.place_word(m.group(4))
+            self.counts.setdefault(thing, {})[where] = n
+            self.last_count = [thing, where]
+            out.append(f"  count: {thing} {m.group(3)} {where} = {num_say(n)}")
+            return True
+        m = re.match(r"^(I|[A-Z][a-z]+) (?:have|has) (" + NUMW + r") ([a-z]+)$", t)
+        if m and m.group(3).lower() not in NUMS:
+            owner = self.speaker if m.group(1) == "I" else m.group(1)
+            n, thing = num_of(m.group(2)), self.thing_word(m.group(3))
+            self.counts.setdefault(thing, {})[owner] = n
+            self.last_count = [thing, owner]
+            out.append(f"  count: {owner} has {num_say(n)} {thing}")
+            return True
+        m = re.match(r"^(I|[A-Z][a-z]+) (?:put|puts|add|adds) (" + NUMW + r") (?:more )?([a-z]+) "
+                     r"(?:on|in|at|under|by) (?:the |a |an )?([a-z]+)$", t)
+        if m and m.group(3).lower() not in NUMS:
+            n, thing, where = num_of(m.group(2)), self.thing_word(m.group(3)), self.place_word(m.group(4))
+            d = self.counts.setdefault(thing, {})
+            was = d.get(where, 0)
+            d[where] = was + n
+            self.last_count = [thing, where]
+            out.append(f"  put: {thing} on {where}: {num_say(was)} + {num_say(n)} = {num_say(was + n)}")
+            return True
+        m = re.match(r"^(?:I|[A-Z][a-z]+) (?:take|takes|took|remove|removes)(?: (.*))?$", t)
+        if m and m.group(1):
+            rest = m.group(1)
+            frm = re.search(r" ?from (?:the |a |an )?([a-z]+)$", rest)
+            where = self.place_word(frm.group(1)) if frm else None
+            if frm:
+                rest = rest[:frm.start()]
+            toks = rest.split()
+            n = 1
+            if toks and re.fullmatch(NUMW + "|the", toks[0], re.I):
+                n = 1 if toks[0].lower() == "the" else num_of(toks[0])
+                toks = toks[1:]
+            thing = self.thing_word(toks[0]) if toks else None
+            if (not thing or not where) and self.last_count:
+                thing = thing or self.last_count[0]
+                where = where or self.last_count[1]
+            if not thing or not where:
+                out.append("  I do not know what to take from where")
+                return True
+            d = self.counts.setdefault(thing, {})
+            was = d.get(where, 0)
+            if n > was:
+                out.append(f"  cannot take {num_say(n)}: only {num_say(was)} {self.plural(thing, was)} there")
+                return True
+            d[where] = was - n
+            self.last_count = [thing, where]
+            out.append(f"  take: {thing} on {where}: {num_say(was)} - {num_say(n)} = {num_say(was - n)}")
+            return True
+        m = re.match(r"^(" + NUMW + r") (and|plus|minus) (" + NUMW + r") is (" + NUMW + r")$", t, re.I)
+        if m:
+            a, op, b, c = num_of(m.group(1)), m.group(2).lower(), num_of(m.group(3)), num_of(m.group(4))
+            r = a - b if op == "minus" else a + b
+            word = {"and": "and", "plus": "plus", "minus": "minus"}[op]
+            out.append(f"  yes: {num_say(a)} {word} {num_say(b)} is {num_say(r)}" if r == c
+                       else f"  no: {num_say(a)} {word} {num_say(b)} is {num_say(r)}, not {num_say(c)}")
+            return True
+        return False
+
+    def ask_count(self, text, out):
+        """How many cups are on the table? / How many cups are there? /
+        How many is two and three?"""
+        m = re.match(r"^How many is (" + NUMW + r") (and|plus|minus) (" + NUMW + r")\?$", text, re.I)
+        if m:
+            a, op, b = num_of(m.group(1)), m.group(2).lower(), num_of(m.group(3))
+            out.append(f"  {num_say(a - b if op == 'minus' else a + b)}")
+            return True
+        m = re.match(r"^How many ([a-z]+) are(?: there)?(?: (?:on|in|at|under|by) (?:the |a |an )?([a-z]+))?\?$", text)
+        if m:
+            thing, where = self.thing_word(m.group(1)), self.place_word(m.group(2)) if m.group(2) else None
+            d = self.counts.get(thing, {})
+            if where:
+                out.append(f"  {num_say(d[where])}" if where in d
+                           else f"  I do not know how many {thing} are on the {where}")
+            elif d:
+                out.append(f"  {num_say(sum(d.values()))} (" +
+                           ", ".join(f"{num_say(v)} {k}" for k, v in sorted(d.items())) + ")")
+            else:
+                out.append(f"  I do not know how many {self.plural(thing, 2)}")
+            return True
+        m = re.match(r"^How many ([a-z]+) does ([A-Z][a-z]+|[a-z]+) have\?$", text)
+        if m:
+            thing, who = self.thing_word(m.group(1)), self.who(m.group(2)) if m.group(2) in ("I", "You") else m.group(2)
+            v = self.counts.get(thing, {}).get(who)
+            out.append(f"  {num_say(v)}" if v is not None else f"  I do not know how many {thing} {who} has")
+            return True
+        return False
+
+    # ----- seeing from another place: John's left is not my left -----
+    def read_facing(self, text, out):
+        """John faces the door. / John faces me. / John faces you."""
+        q = re.match(r"^Which way does ([A-Z][a-z]+) face\?$", text)
+        if q:                      # asked in the talk: she does not ask it again
+            out.append(f"  ask {q.group(1)}: which way")
+            return True
+        m = re.match(r"^([A-Z][a-z]+|I) (?:faces|is facing|face|am facing) "
+                     r"(?:the |a |an )?([a-z]+)\.?$", text)
+        if not m:
+            return False
+        p = self.speaker if m.group(1) == "I" else m.group(1)
+        t = m.group(2)
+        t = self.speaker if t in ("me",) else "Folly" if t in ("you", "folly") else self.pname(self.stem(t))
+        if not p or not t:
+            return False
+        self.heading[p] = {"toward": t}
+        out.append(f"  {p} faces {t if t != 'Folly' else 'me'}")
+        for x, prep, y in [w for w in self.facing_wait if w[2] == p]:
+            self.facing_wait.remove([x, prep, y])
+            self.place_relation(x, prep, y)
+            if self.is_known(x):
+                out.append(f"  now I can place the {x}: {prep.replace(' of', '')} of {y}"
+                           f" (for me: {self.side_of(x, 'Folly')})")
+        return True
+
+    def ask_view(self, text, out):
+        """Is the cup on my left? / on John's right?"""
+        m = re.match(r"Is (?:the |a |an )?([a-z]+) (?:on|to) (my|your|[A-Z][a-z]+'s) "
+                     r"(left|right)\?$", text)
+        if not m:
+            return False
+        x = self.pname(self.stem(m.group(1)))
+        owner = self.speaker if m.group(2) == "my" else \
+            "Folly" if m.group(2) == "your" else m.group(2)[:-2]
+        side = self.side_of(x, owner) if owner else None
+        label = "my" if owner == "Folly" else f"{owner}'s"
+        if side is None:
+            out.append(f"  I do not know: the {x}, or which way {owner or 'she'} faces")
+            return True
+        where = {"left": f"on {label} left", "right": f"on {label} right",
+                 "front": f"in front of {owner}" if owner != "Folly" else "in front of me",
+                 "behind": f"behind {owner}" if owner != "Folly" else "behind me"}[side]
+        out.append(f"  {'yes' if side == m.group(3) else 'no'}: the {x} is {where}")
+        return True
+
+    def end_waits(self, out):
+        for p in sorted({w[2] for w in self.facing_wait}):
+            if p in self.heading and not self.is_known(p):
+                out.append(f"Folly: Where is {p}?")
+            else:
+                out.append(f"Folly: Which way does {p} face?")
 
     def ask_time(self, text, out):
         """What happened yesterday? / What happened after X? /
@@ -1039,17 +1739,27 @@ class Foliage:
 
     def read_line(self, name, text, out):
         out.append(f"{name}: {text}")
-        if name != "Folly":
+        self.register_names(text)
+        text = self.name_instances(text)
+        text = self.resolve_refs(text, out)
+        if name != "Folly" and name not in self.known and name not in self.place:
             self.put(name, 1.0)   # who is with Folly, in the room
         self.speaker = name
         if name != "Folly":
             self.last_person = name
             if name.lower() not in self.persons:
                 self.persons.append(name.lower())
+            if name not in self.talkers:
+                self.talkers.append(name)
+        for who in re.findall(r"([A-Za-z]+)'s (?:left|right)\b", text):
+            if who.lower() not in self.persons and who[0].isupper():
+                self.persons.append(who.lower())     # Mary's left: Mary is a person
         # What a person thinks or wants is hers. It must not become a fact of the room.
-        world = " ".join(x for x in self.split(text) if not self.is_mind(x)) or ""
+        world = " ".join(x for x in self.split(text)
+                         if not self.is_mind(x) and not re.match(self.RULE_RE, x.strip().rstrip("."), re.I)) or ""
         about_here = re.match(r"(?:This|Here) is |(?:We|I) (?:am|are) (?:in|at) |Is this |.*\?$", text)
-        for w in ([] if about_here else self.things_in(world)):
+        for w in ([] if about_here else
+                  [w for w in self.things_in(world) if w not in self.persons]):
             self.things.add(w)
             self.come_near(w)
             self.seen_today.add(w)
@@ -1064,13 +1774,23 @@ class Foliage:
                     out.append(f"  I know it: {x} {prep} " + f" {prep} ".join(chain[1:]))
                 if not (chain and len(chain) > 2):   # already implied: no new edge
                     self.relations.append([x, prep, y])
+            if [x, prep, y] in self._own_new and [x, prep, y] not in self.own:
+                self.own.append([x, prep, y])
+            if [x, prep, y] in self._poss_new and [x, prep, y] not in self.poss:
+                self.poss.append([x, prep, y])
             self.place_relation(x, prep, y)
+            if [x, prep, y] in self._poss_new and self.is_known(x):
+                mine = self.side_of(x, "Folly")
+                out.append(f"  the {x} is {prep.replace(' of', '')} of {y}"
+                           f" (for me: {mine})")
             self.seen_today.update((x, y))
+        self._own_new, self._poss_new = [], []
         if not re.search(r"\?$", text):
             for x, kind, v, neg in self.props_in(world):
                 self.things.add(x)
                 self.set_prop(x, kind, v, neg, out)
         self.guess_place(text)
+        self.update_focus(world)
         words = re.findall(r"[a-z]+", text.lower())
         normal, unknown = False, []
         for sentence in self.split(text):
@@ -1093,7 +1813,7 @@ class Foliage:
     def read_sentence(self, text, out):
         """Read one sentence. Returns the words it saw, or None when the
         sentence was a move of its own (recall, ask, learn, sleep, ...)."""
-        words = re.findall(r"[a-z]+", text.lower())
+        words = re.findall(r"[a-z]+", re.sub(r"'s\b", "", text.lower()))
         r = self.is_mind(text)
         if r and r[0] not in ("I", "You", "He", "She") and r[0].lower() not in self.persons:
             self.persons.append(r[0].lower())          # Mary is a person, not a word to ask
@@ -1102,19 +1822,35 @@ class Foliage:
             if w in BASIC:
                 continue
             st = self.stem(w)
-            if st in self.persons:
+            if st in self.persons or st in self.instances or st in self.placenames:
                 continue
             if st not in BASIC and st not in unknown:
                 unknown.append(st)
 
         if self.read_place_sentence(text, out):
             return None
+        if self.read_facing(text, out) or self.ask_view(text, out):
+            return None
+        if self.ask_count(text, out) or self.ask_rules(text, out):
+            return None
+        is_rule = self.read_rule(text, out)
+        self.read_change(text, out)
+        self.read_count(text, out)
         if self.ask_time(text, out) or self.ask_why(text, out) or self.ask_mind(text, out):
             return None
         mind = self.read_mind(text, out)
         m = re.match(r"What (" + "|".join(PROPS) + r") is (?:the |a |an |my |your )?([a-z]+)\?$", text)
         if m:
             kind, x = m.group(1), self.stem(m.group(2))
+            mine = sorted(k for k, v in self.instances.items() if v["thing"] == x)
+            if mine:
+                got = []
+                for k in [x] + mine:
+                    dd = self.props.get(k, {}).get(kind)
+                    got.append(f"the {k if k != x else 'first ' + x} is "
+                               f"{dd['value'] if dd and dd['value'] else 'not known'}")
+                out.append("  which " + x + "? " + "; ".join(got))
+                return None
             d = self.props.get(x, {}).get(kind)
             if d and d["value"]:
                 out.append(f"  {x} is {d['value']}")
@@ -1140,9 +1876,9 @@ class Foliage:
             else:
                 out.append(f"  I do not know if the {x} is {v}")
             return None
-        m = re.match(r"Is (?:the |a |an )?([a-z]+) (" + self.PREP_RE + r") (?:the |a |an )?([a-z]+)\?$", text)
+        m = re.match(r"Is (?:the |a |an )?([A-Za-z]+) (" + self.PREP_RE + r") (?:the |a |an )?([A-Za-z]+)\?$", text)
         if m:
-            x, prep, y = self.stem(m.group(1)), m.group(2), self.stem(m.group(3))
+            x, prep, y = self.stem(m.group(1).lower()), m.group(2), self.stem(m.group(3).lower())
             if [x, prep, y] in self.relations:
                 out.append(f"  yes: {x} {prep} {y}")
             else:
@@ -1243,6 +1979,12 @@ class Foliage:
                     return None
                 note = f", more exact than: {old['meaning']}"
             n = self.learn(word, meaning, source=text)
+            nest = re.match(r"^.+? in ([a-z]+)$", meaning)
+            if nest and [word, "in", nest.group(1)] not in self.relations:
+                self.relations.append([word, "in", nest.group(1)])
+                for nm in (word, nest.group(1)):
+                    if nm not in self.placenames:
+                        self.placenames.append(nm)
             self.scene.append(text)
             if word not in self.scene_words:
                 self.scene_words.append(word)
@@ -1314,10 +2056,12 @@ class Foliage:
         self.link(unknown + [w for w in words
                              if w in FEELING or w in self.dictionary
                              or w in self.things])
-        claim = None if mind else self.claim_of(text)
+        claim = None if (mind or is_rule) else self.claim_of(text)
         if claim:
             self.scene_claims.append(claim)
             out += self.say_claim(claim)
+        if not is_rule:
+            self.run_rules(text, out)
         return unknown
 
     # ----- a mismatch: keep every candidate, ask, settle -----
@@ -1567,7 +2311,10 @@ class Foliage:
             if not m:
                 out.append(f"I cannot read this line: {line}")
                 continue
+            n = len(out)
             self.read_line(m.group(1), m.group(2), out)
+            for i in range(n + 1, len(out)):      # after the echo of the line
+                out[i] = self.pretty(out[i])
         for w in self.ask():
             out.append(f"Folly: What is {w}?")
         for w, d in self.mismatch.items():
@@ -1583,6 +2330,13 @@ class Foliage:
             if w >= GUESS_ASK and kind not in self.frame_asked and not self.frame_kind:
                 self.frame_asked.append(kind)
                 out.append(f"Folly: Is this a {kind}?")
+        self.end_waits(out)
+        if not self.here:
+            for n, c in sorted(self.name_seen.items(), key=lambda kv: -kv[1]):
+                if c >= 2 and n not in self.here_asked and n in self.placenames:
+                    self.here_asked.append(n)
+                    out.append(f"Folly: Is this {n.capitalize()}?")
+                    break
         for t in self.unplaced():
             self.where_asked.append(t)
             out.append(f"Folly: Where is the {t}?")

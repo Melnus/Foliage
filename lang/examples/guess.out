@@ -1,10 +1,7 @@
 Hi Folly.
   scene start
 John: The teacher is by the desk.
-  see desk: I do not know it yet (1)
 John: The bell is in the classroom.
-  see bell: I do not know it yet (1)
-  see classroom: I do not know it yet (1)
 Later.
   scene end. I keep the scene, not only the end.
 Folly: Is this a school?
@@ -15,9 +12,5 @@ In my head:
 Links:
   desk - teacher 0.3
   bell - classroom 0.3
-In the margin:
-  desk (1)
-  bell (1)
-  classroom (1)
 Scenes:
   day 1 feeling none 0.50 lines 1.00

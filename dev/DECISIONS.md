@@ -82,3 +82,35 @@
   her name, apart from the room's facts. A sentence about a mind never
   places or colors a thing. Folly does not suppose another mind knows what
   she knows. I is who speaks, you is Folly, he/she is the last person named.
+- 2026-12-19 Left and right belong to a person. I/you/names with 's
+  (on my left, on Mary's right) use that person's own side; plain
+  "left of the table" is the room's, from Folly. A person who talks to
+  her faces her until told otherwise. If a way is not known she asks
+  which way (or where) rather than guess.
+- 2026-12-19 A number belongs to a thing in a place (cup on table), and
+  changes when something is put or taken. A number she was not told is
+  not guessed. "Two and three is five" is checked by counting. Numbers
+  are words zero..ten and digits; larger and fractions come later.
+- 2026-12-19 A thing keeps its self when it moves or changes (properties
+  stay, the old place or color is kept as "was"). Another X is a new one
+  with its own name (cuptwo inside, "second cup" for people). Without
+  "another" the word is the first one.
+- 2026-12-19 A rule is told, never made up: "When/If A, put / ask / do /
+  say B". A condition about the room fires when it turns true (not while it
+  stays true); a condition about what happens fires when a sentence says
+  it. A rule keeps its weight longer than a line. A fired rule is an act
+  and a reason ("Why did you ...?"). The rule sentence itself is not a fact.
+- 2026-12-19 "It" is only a thing in the places where a thing goes (it is
+  red, it is on the table, move it, is it red). It is the first thing of
+  the last sentence. Weather "it" is left alone. This/that choose by
+  distance from Folly among cups she has a place for. She says what she
+  took it to be ("it = the ball") so a person can correct her.
+- 2026-12-19 A condition is "or" of "and"s. A state part (the cup is red,
+  the cup is not red, the cup is on the table) is true or false now; an
+  event part (it rains) counts once it happens and is spent when the rule
+  fires. A rule fires when the whole turns true, not while it stays true.
+- 2026-12-19 A mind inside a mind is kept in the one who holds the idea
+  (Mary's idea of John), never merged with what John says himself; she
+  says if they differ. A name used as a place (in/at/to Name, This is
+  Name) is a place name, not a word to ask about. Where she is is told or
+  asked, never assumed; nesting is "in", and it composes.

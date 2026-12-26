@@ -1,4 +1,4 @@
-# Foliage v1.8
+# Foliage v2.6
 
 Write sentences. The machine reads them.
 
@@ -105,3 +105,22 @@ Foliage (meaning) -> Python (runtime now) -> Rust (runtime later)
 - minds: "Mary wants / thinks / knows / said ..." is hers, not a fact of
   the room. "What does Mary want?" "Where does Mary think the cup is?"
   She does not suppose Mary knows what she knows.
+- views: "on my left", "on Mary's right" use that person's side. A person
+  who talks to her faces her. "Mary faces the door." sets the way. If the
+  way is not known she asks "Which way does Mary face?".
+- number: "Two cups are on the table." "I put three more cups on the
+  table." "I take one." "How many cups are there?" She counts what was
+  put and taken.
+- same: "I move the cup to the box." "I paint the cup blue." it is still
+  the cup. "Another cup is green." is a second one: "the second cup".
+- rules: "If the cup is red, put it on the table." "When it rains, do take
+  a bike." "When the door opens, ask who is there." Told rules wait; when
+  the condition happens she acts and says why. do is only recorded.
+- pointing: "It is red." means the thing just talked about (she says what
+  she took it to be). "This cup" is the near one, "that cup" the far one.
+- conditions: "If the cup is not red, ask why." "When it rains and the
+  door opens, ..." "If A or B, ..." fire when the whole turns true.
+- nested minds: "Mary thinks John thinks the cup is in the box." is Mary's
+  idea of John, kept apart from what John thinks.
+- places: "Kashiwa is in Chiba." "This is Kashiwa." "Where are we?" "Are
+  we in Japan?" A name that keeps coming up: "Is this Kashiwa?"

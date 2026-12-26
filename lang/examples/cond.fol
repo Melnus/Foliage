@@ -1,0 +1,14 @@
+# A condition can say not, and, or.
+# "and": all of it, even if it happens one sentence at a time.
+# "or": any one way. Each rule fires when the whole condition turns true.
+Hi Folly.
+John: If the cup is not red, ask why.
+John: When it rains and the door opens, do close the window.
+John: If the ball is red or the cup is red, say hello.
+John: The cup is blue.
+John: It rains.
+John: The door opens.
+John: The ball is red.
+John: The cup is red.
+Folly: What did you do?
+Later.

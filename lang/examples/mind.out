@@ -4,16 +4,11 @@ John: I want to win.
   want: "I want to win" is a wish, not yet
 John: Mary wants a red cup.
   Mary wants: a red cup (hers, not mine)
-  see cup: I do not know it yet (1)
 John: The cup is on the table.
-  see cup: I do not know it yet (2)
 John: Mary thinks the cup is in the box.
   Mary thinks: the cup is in the box (hers, not mine)
-  see cup: I do not know it yet (3)
-  see box: I do not know it yet (1)
 John: Mary does not know the cup is on the table.
   Mary does not know: the cup is on the table (hers, not mine)
-  see cup: I do not know it yet (4)
 Folly: What does Mary want?
   Mary wants: a red cup
 Folly: Where is the cup?
@@ -28,7 +23,6 @@ Folly: Who wants a red cup?
   Mary
 Later.
   scene end. I keep the scene, not only the end.
-Folly: What is cup?
 Folly: Is this a house?
 Folly: Where is the table?
 In my head:
@@ -36,8 +30,5 @@ In my head:
 Links:
   cup - table 0.6
   box - cup 0.3
-In the margin:
-  cup (4)
-  box (1)
 Scenes:
   day 1 feeling none 0.50 lines 1.00

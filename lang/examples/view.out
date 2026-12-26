@@ -1,0 +1,26 @@
+Hi Folly.
+  scene start
+John: John is in front of you.
+John: The cup is on my left.
+  the cup is left of John (for me: right)
+John: The ball is on your left.
+  the ball is left of Folly (for me: left)
+Folly: Is the cup on my left?
+  no: the cup is on my right
+Folly: Is the cup on your left?
+  no: the cup is on my right
+John: The book is on Mary's right.
+Folly: Which way does Mary face?
+  ask Mary: which way
+John: Mary is behind you.
+John: Mary faces you.
+  Mary faces me
+  now I can place the book: right of Mary (for me: right)
+Folly: Is the book on Mary's right?
+  yes: the book is on Mary's right
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  nothing yet
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

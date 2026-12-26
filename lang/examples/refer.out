@@ -1,0 +1,31 @@
+Hi Folly.
+  scene start
+John: The cup is here. The ball is on the table.
+John: It is on the table.
+  it = the ball
+John: The ball is round. It is red.
+  it = the ball
+  the ball is round
+  the ball is red
+John: Another cup is there.
+John: This cup is yellow. That cup is blue.
+  this cup = the cup
+  that cup = the second cup
+  the cup is yellow
+  the second cup is blue
+John: It rains.
+Folly: What color is the cup?
+  which cup? the first cup is yellow; the second cup is blue
+John: I move it to the box.
+  it = the second cup
+Later.
+  scene end. I keep the scene, not only the end.
+Folly: Is this a house?
+Folly: Where is the table?
+In my head:
+  nothing yet
+Links:
+  ball - table 0.6
+  box - cuptwo 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

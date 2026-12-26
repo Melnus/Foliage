@@ -1,23 +1,16 @@
 Hi Folly.
   scene start
 John: The cup is in the box. The box is in the room.
-  see cup: I do not know it yet (1)
-  see box: I do not know it yet (1)
-  see box: I do not know it yet (2)
 Folly: Is the cup in the room?
   yes: cup in box in room
 John: The cup is in the room.
   I know it: cup in box in room
-  see cup: I do not know it yet (2)
 John: The cat is near the box. The dog is near the cat.
-  see box: I do not know it yet (3)
 Folly: Is the dog near the box?
   I do not know if dog is near box
 John: The box is in front of you.
-  see box: I do not know it yet (4)
 Later.
   scene end. I keep the scene, not only the end.
-Folly: What is box?
 In my head:
   nothing yet
 Links:
@@ -26,8 +19,5 @@ Links:
   cup - room 0.3
   box - cat 0.3
   cat - dog 0.3
-In the margin:
-  box (4)
-  cup (2)
 Scenes:
   day 1 feeling none 0.50 lines 1.00
