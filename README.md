@@ -54,3 +54,58 @@ The dictionary stays.
 
 Not every story has an end. Keep the scene and its feeling.
 Let the small things fade.
+
+## What she can read now (v4.1)
+
+41 examples in `lang/examples/`, each with its expected output.
+`python3 lang/foliage.py --verify` says they all still match.
+
+- A room: things on, in, under, behind. Left and right from where
+  a person stands. A box with a cup in it can be moved, and the
+  cup goes with it. The room fades too if nobody mentions it.
+- Properties, number, the same thing after a change (moved, painted).
+- Order (before, after, then) and reasons (because, so, why).
+- Other minds: what Mary wants, thinks, and does not know, kept
+  apart from facts. A mind inside a mind.
+- Rules: "If the cup is red, put it on the table." Conditions with
+  not, and, or, unless. "Forget the rule about the door."
+- Pointing words: it, this, that. A correction ("No, the table.")
+  is read again, not written over.
+- Place names: Kashiwa in Chiba in Japan. "Where are we?"
+- Inward verbs: wonder, ponder, review. Candidates are held side
+  by side, with why they are held: [told], [guessed], [undecided].
+- Fillers: um, well, you know are let go, not asked about.
+  Before a hard question she says "Hmm, ...".
+
+## Training and chewing
+
+```
+python3 lang/foliage.py --train a.txt b.txt --state state.json
+python3 lang/foliage.py --chew page.html
+```
+
+`--train` reads long texts. The text is not kept; she keeps how
+often an unknown word came up and what it sat next to, then lists
+basic-word candidates. The aim is university-level reading, reached
+in steps: children's news first, then harder texts.
+
+`--chew` reads a raw page and says what stayed: things, relations,
+who thinks what, reasons, order. Unknown words stay in the margin.
+She chews a page before it goes into an AI: meaning, not tokens.
+
+## SKCX boards
+
+SKCX (Sketch, without the e, tch written cx) is a shared whiteboard.
+She cannot be given a body, but at least on a whiteboard the person
+and Folly can point at the same thing.
+
+```
+python3 lang/foliage.py --skcx lang/boards/arrow.skcx --write out.skcx
+```
+
+A `.skcx` file is one container (like epub): the scene in sentences,
+the board, a person's marks, candidates with their sources.
+Marks are fixed shapes, not hand lines: circle a thing, draw an
+arrow from one thing to another. An arrow stays join / move / look
+until the person says which. Ambiguity lives in the meaning,
+not in the shape. It is not for learning to draw.
