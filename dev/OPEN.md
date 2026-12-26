@@ -1,5 +1,24 @@
 # Open
 
+- Fillers: "like" is let go only between commas (", like,"); "I like cats"
+  is the verb. "I mean" and "kind of" are not read as fillers. Speaking has one
+  hesitation word (Hmm,) and no "Well,", no pause length, no "um" of her own.
+
+- [seen] is never used: there is no sensor. When one comes (camera, screen
+  reading), what it observes will be [seen], and it will not outrank [told].
+
+- SKCX: only reading is done (scene + candidates). Not done: annotations
+  (circle on a thing, arrow between things), writing the board back, the
+  board itself (tap and draw). Trial 1 (two bottles, which one is open) works
+  in sentences (v3.4). Trial 2 (move a box with the cup in it) works in
+  sentences (v3.5). Trial 3 (one vague line as candidates) works in sentences
+  (v3.6). The marks file is plain text, made by hand: no board draws it yet.
+  Writing the board back works (v3.9). Not done: a mark that points at a
+  place; the board that shows the Mermaid and lets a person add shapes; a
+  circle that is later removed.
+- Textbook: domain words (hydrogen, crust, ...) stay candidates; whether they
+  go to words.txt or are asked in a scene is not decided.
+
 - Chew: a command, not yet a sentence form. Real crawled pages (long, noisy,
   lists, tables) are not tried. What stays is counted, not yet written out as
   a pack for an AI.
@@ -16,7 +35,7 @@
   sleep decay, floor, keep slows, margin fade, scene feeling and line
   fade (constants at the top of foliage.py). Decide by running
   conversations.
-- How many basic words? 251 now. Simple English is about 1,000.
+- How many basic words? About 1,100 now (words.txt, from reading). Simple English is about 1,000; the textbook shows what is still missing.
 - Scene memory: what exactly stays when there is no end to the story?
 - Mismatch: which mismatches are worth asking about?
 - Date importance: a typhoon date is low, a first-flowers date is high.
@@ -30,8 +49,6 @@
 - Negative teaching only checks the end of a meaning ("not a game" clashes
   with "board game"). "Shogi is not a sport." after "game" stays a claim.
   Should Folly ask more often? What about "no longer"?
-- Word forms: rains, saw, gave are not in words.txt, so they go to the
-  margin. Is a form a new word, or the same word?
 - A scene keeps its sentences until the line details fade (about a week
   at the placeholder numbers). Real talk is private. What should never
   be kept at all?
@@ -64,11 +81,10 @@
   and "while" (at the same time) are not read yet.
 - Why: two different reasons for one effect are listed together; are they
   alternatives or both true? A reason is not checked against facts (if
-  "I am sick" is later denied, the reason stays). "Because" in answers to
-  Folly's own question ("Why?") is not read yet. Habit and cause ("it
+  "I am sick" is later denied, the reason stays). An answer to her own
+  "Why ...?" ("Because it is cold.") is read since v4.1. Habit and cause ("it
   always rains in June") are not told apart from one event.
-- Minds: "Mary thinks John thinks ..." (a mind inside a mind) is not read.
-  A belief is not checked against the room, so Folly cannot yet say "Mary
+- Minds: A belief is not checked against the room, so Folly cannot yet say "Mary
   is wrong" (she can show both). Do people forget what others want at the
   same speed as lines? Names with no mind sentence are still unknown words.
   "he"/"she" is the last person named, which can be wrong: ask when two.
@@ -81,19 +97,18 @@
   Counts per place do not know that "the box" and "in the box" is one
   place when the thing moves. Multiplying and dividing are not read.
 - Identity: the second cup is named inside as cuptwo; recalled scenes show
-  the inner name. "It" and "this one / that one" are not read. Two things
+  the inner name. Two things
   with the same color are told apart only by "another". Break, melt, grow
   (a thing that stops being itself) are not read. Up to three of a kind.
-- Rules: "if not", "and / or" in a condition, "unless", and a rule that
-  needs a number ("when there are three cups") are not read. Acts are
+- Rules: a rule that needs a number ("when there are three cups") is not read. Acts are
   only recorded; which acts are allowed, and when she must ask first,
   belongs to the frame (trust, scope). Two rules that clash are both kept.
-  How to take a rule back ("Forget the rule about the cup.") is not read.
+  Taking a rule back works ("Forget the rule about the door." v4.1).
 - Pointing: when the last sentence has two things ("The ball is on the
   table"), "it" is the first, which can be wrong. She says what she took;
   no correction form yet ("No, the table."). "They", "these", "those",
   "there" from another person's place, and pointing with no words are not read.
-- Conditions: "not" on an event (if it does not rain), "unless", brackets
+- Conditions: ("not" on an event and "unless" are read since v4.1) brackets
   and a mix like "A or B and C" beyond and-before-or, and a time limit
   ("within a day") are not read. A not-known state ("the cup is not red"
   when its color was never told) is false: she does not assume.

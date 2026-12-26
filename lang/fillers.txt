@@ -1,0 +1,10 @@
+# Words people say while they think. Folly does not ask what they are.
+# Reading: they are let go. Speaking: she hesitates before a hard question.
+# filler: said anywhere, with a comma or dots after it
+# marker: opens a sentence, with a comma after it (a sentence without the comma is a plain word: "Then a mail came.")
+# phrase: said between commas
+filler: um uh er erm hmm ah
+marker: well so now then actually basically anyway
+phrase: you know | like | in fact | of course
+# Speaking: she says this before a question she is not sure of (a contradiction, two places, an arrow)
+hesitate: Hmm,

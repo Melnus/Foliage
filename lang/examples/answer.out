@@ -1,0 +1,35 @@
+Hi Folly.
+  scene start
+John: I close the window.
+Folly: Why do you close the window?
+  I do not know the reason: do you close the window
+John: Because it is cold.
+Folly: Why do you close the window?
+  because it is cold
+John: Unless it rains, put the cup on the shelf.
+  rule: when it does not rain: put the cup on the shelf
+John: If the door opens, ask who is there.
+  rule: when the door opens: ask who is there
+Folly: What rules do you have?
+  when it does not rain: put the cup on the shelf; when the door opens: ask who is there
+John: Forget the rule about the door.
+  forgot 1 rule about door
+Folly: What rules do you have?
+  when it does not rain: put the cup on the shelf
+John: Forget the rule about the moon.
+  I have no rule about moon
+John: Forget the rules.
+  forgot 1 rule
+Folly: What rules do you have?
+  I have no rules
+Later.
+  scene end. I keep the scene, not only the end.
+Folly: Is this a house?
+In my head:
+  nothing yet
+Links:
+  cup - rain 0.3
+  cup - shelf 0.3
+  rain - shelf 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

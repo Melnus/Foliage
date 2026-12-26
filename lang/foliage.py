@@ -17,9 +17,10 @@ import re
 import sys
 import math
 import hashlib
+import copy
 from collections import Counter
 
-VERSION = "3.2"
+VERSION = "4.1"
 
 # Words Folly knows from the start: words.txt, Simple English.
 def load_basic():
@@ -135,6 +136,64 @@ def load_frames():
     return sorted(frames, key=lambda kv: -len(kv[0]))
 
 FRAMES = load_frames()
+
+def load_fillers():
+    """lang/fillers.txt: filler / marker / phrase lists and the hesitation word."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fillers.txt")
+    d = {"filler": [], "marker": [], "phrase": [], "hesitate": "Hmm,"}
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.split("#")[0].strip()
+                if ":" not in line:
+                    continue
+                k, v = line.split(":", 1)
+                k, v = k.strip(), v.strip()
+                if k in ("filler", "marker"):
+                    d[k] = v.split()
+                elif k == "phrase":
+                    d[k] = [x.strip() for x in v.split("|") if x.strip()]
+                elif k == "hesitate":
+                    d[k] = v
+    except OSError:
+        pass
+    return d
+
+FILLERS = load_fillers()
+
+def strip_fillers(text):
+    """Let go of fillers and openers. Returns (clean text, what was let go)."""
+    found = []
+    parts = re.split(r"(?<=[.!?])\s+", text)
+    out = []
+    F = "|".join(map(re.escape, FILLERS["filler"]))
+    M = "|".join(map(re.escape, FILLERS["marker"]))
+    P = "|".join(map(re.escape, FILLERS["phrase"]))
+    for part in parts:
+        cur = part
+        while True:
+            m = re.match(r"^(" + M + r"),\s+", cur, flags=re.I) if M else None
+            m = m or (re.match(r"^(" + P + r"),\s+", cur, flags=re.I) if P else None)
+            if not m:
+                break
+            found.append(m.group(1).lower())
+            cur = cur[m.end():]
+        if F:
+            def f(m):
+                found.append(m.group(1).lower())
+                return ""
+            cur = re.sub(r"(?:(?<=^)|(?<=\s))(" + F + r")(?:\.\.\.|,|\s)\s*", f, cur, flags=re.I)
+        if P:
+            def g(m):
+                found.append(m.group(1).lower())
+                return ", "
+            cur = re.sub(r",\s*(" + P + r"),\s*", g, cur, flags=re.I)
+        cur = cur.strip()
+        if cur and cur[0].islower() and part and part[0].isupper():
+            cur = cur[0].upper() + cur[1:]
+        if re.search(r"[A-Za-z]", cur):
+            out.append(cur)
+    return " ".join(out), found
 NAMES_SKIP = set()
 SMALL_STOP = {"a", "an", "the", "of", "to", "in", "on", "at", "is", "are", "was", "were",
               "and", "or", "it", "its", "i", "you", "he", "she", "we", "they", "be", "that", "this"}
@@ -253,6 +312,12 @@ class Foliage:
         self.focus = []          # what was just talked about: it = the first of these
         self.rules = []          # {"when","kind","arg","w","state"}: told, never made up
         self.acts = []           # what she did, and why
+        self.circled = []        # things a person circled on the board
+        self.why_wait = None     # the effect she asked "Why ...?" about, no reason known
+        self._undo = None        # (state before the last line with "it", name, text)
+        self.arrows = []         # drawn arrows: {"a","b","means": None, "asked"}
+        self.meant = {}          # thing -> {"cands": [keys]}: which one do you mean? (open)
+        self.ones = {}           # thing -> how many "One X" were told of two or more
         self.instances = {}      # cuptwo -> {"thing": "cup", "n": 2}: another cup
         self.counts = {}         # thing -> {place or owner: how many}
         self.last_count = None   # (thing, place): what "I take one." means
@@ -281,7 +346,7 @@ class Foliage:
     # ----- state -----
     FIELDS = ("dictionary", "margin", "margin_lines", "margin_weight",
               "margin_keep", "scene", "scene_feeling", "scene_words",
-              "scene_claims", "mismatch", "denied", "scenes", "links", "place", "things", "relations", "props", "timeline", "before", "causes", "minds", "persons", "focus", "rules", "acts", "instances", "wonders", "held_loc", "heard", "heard_with", "heard_in", "reading", "told", "names", "placenames", "name_seen", "here", "here_asked", "counts", "last_count", "talkers", "heading", "own", "poss", "facing_wait", "known", "frame_guess",
+              "scene_claims", "mismatch", "denied", "scenes", "links", "place", "things", "relations", "props", "timeline", "before", "causes", "minds", "persons", "focus", "rules", "acts", "instances", "ones", "meant", "arrows", "circled", "wonders", "held_loc", "heard", "heard_with", "heard_in", "reading", "told", "names", "placenames", "name_seen", "here", "here_asked", "counts", "last_count", "talkers", "heading", "own", "poss", "facing_wait", "known", "frame_guess",
               "frame_kind", "frame_asked", "where_asked", "day")
 
     def save(self):
@@ -1038,6 +1103,14 @@ class Foliage:
         """A because B / Because B, A / A, so B. The reason is kept as told."""
         t = re.sub(r"[.!?]+$", "", text.strip().lower())
         pair = None
+        if self.why_wait:                       # the answer to her own "Why ...?"
+            m = re.match(r"^(?:because )(.+)$", t)
+            if m and "," not in t:
+                cause = self.clause(m.group(1))
+                if cause:
+                    self.causes.append({"cause": cause, "effect": self.why_wait, "w": 1.0})
+                    self.why_wait = None
+                    return
         for pat, order in ((r"^because (.+?), (.+)$", (1, 2)),
                            (r"^(.+?),? because (.+)$", (2, 1)),
                            (r"^(.+?),? so (.+)$", (1, 2))):
@@ -1090,9 +1163,12 @@ class Foliage:
         """Why do I not go today? / What happened because I am tired?"""
         m = re.match(r"Why (.+)\?$", text)
         if m:
-            got = self.reasons(re.sub(r"\byou\b", "folly", m.group(1)))
+            got = self.reasons(re.sub(r"\byou\b", "folly", m.group(1))) or \
+                self.reasons(re.sub(r"\byou\b", "i", m.group(1)))
             out.append("  because " + self.chain_text(got) if got
                        else f"  I do not know the reason: {m.group(1)}")
+            if not got:
+                self.why_wait = self.clause(re.sub(r"^(?:do|does|did|is|are) ", "", re.sub(r"\byou\b", "i", m.group(1))))
             return True
         m = re.match(r"What happened because (.+)\?$", text)
         if m:
@@ -1267,6 +1343,16 @@ class Foliage:
                 return True
             got = [f"{a} {p} {b}" + self.stale(f"rel|{a}|{p}|{b}")
                    for a, p, b in self.relations if a == x]
+            seen_b, frontier = {x}, [r[2] for r in self.relations if r[0] == x]
+            while frontier:                  # the box it is in is somewhere too
+                b = frontier.pop(0)
+                if b in seen_b:
+                    continue
+                seen_b.add(b)
+                for a2, p2, b2 in self.relations:
+                    if a2 == b:
+                        got.append(f"{a2} {p2} {b2}")
+                        frontier.append(b2)
             out.append("  " + "; ".join(got) if got else f"  I do not know where the {x} is")
             return True
         m = re.match(r"Does ([A-Z][a-z]+) (know|think|want) (?:that )?(.+)\?$", text)
@@ -1297,8 +1383,20 @@ class Foliage:
     TRAIN_CAND = 3      # seen this many times, and not known: a basic-word candidate
     NEIGHBOURS = 4      # a word keeps only a few known words it sat next to
 
+    def _deriv_known(self, w):
+        """bigger, fastest, slowly: a known word with er / est / ly on it.
+        Only for counting what to read next; stem() is not touched."""
+        for suf in ("est", "er", "ly"):
+            if w.endswith(suf) and len(w) > len(suf) + 2:
+                b = w[:-len(suf)]
+                for c in (b, b + "e", b[:-1] if b[-1] == b[-2:-1] else b,
+                          b[:-1] + "y" if b.endswith("i") else b):
+                    if c in BASIC or c in self.dictionary:
+                        return True
+        return False
+
     def is_known_word(self, w):
-        return (w in BASIC or w in self.dictionary or w in self.things
+        return (self._deriv_known(w) or w in BASIC or w in self.dictionary or w in self.things
                 or self.stem(w) in BASIC or self.stem(w) in self.dictionary
                 or self.stem(w) in self.things)
 
@@ -1307,13 +1405,18 @@ class Foliage:
         often an unknown word came up, which known words it sat next to, and
         in how many readings. Names in the middle of a sentence are not asked."""
         text = same_words(expand_short(text))
+        # file headers (Title: / Source: / URL: ...) and == headings == are not prose
+        text = "\n".join(l for l in text.splitlines()
+                         if not re.match(r"^(Title|Source|URL|License|Retrieved):", l)
+                         and not re.match(r"^\s*=+.*=+\s*$", l))
+        text = re.sub(r"https?://\S+", " ", text)
         sentences = [x for x in re.split(r"(?<=[.!?])\s+|\n+", text) if x.strip()]
         seen_here = set()
         k = u = 0
         for sent in sentences:
             toks = re.findall(r"[A-Za-z][A-Za-z-]*", sent)
             for i, tok in enumerate(toks):
-                if len(tok) < 2 or (i > 0 and tok[0].isupper()):
+                if len(tok) < 2 or (i > 0 and tok[0].isupper()) or tok in ("th", "st", "nd", "rd"):
                     continue                       # names are not asked about
                 w = tok.lower().strip("-")
                 if self.is_known_word(w) or w in NAMES_SKIP:
@@ -1350,6 +1453,20 @@ class Foliage:
             out.append(f"  {w} ({n}, in {self.heard_in.get(w, 1)} readings)"
                        + (": with " + ", ".join(a for a, _ in near[:self.NEIGHBOURS]) if near else ""))
         return out
+
+    # ----- the board, written back: fixed shapes only -----
+    def board_mermaid(self):
+        """What she understood, as a Mermaid board a person can mark. Relations
+        are arrows with a word; a circle is the thing we talk about; an arrow
+        with no word is still open."""
+        L = ["graph LR"]
+        for a, p, b in self.relations:
+            L.append(f"  {a} -->|{p.replace(' ', '_')}| {b}")
+        for r in self.arrows:
+            L.append(f"  {r['a']} -->|{r['means']}| {r['b']}" if r["means"] else f"  {r['a']} --> {r['b']}")
+        for x in self.circled:
+            L.append(f"  {x}(({x}))")
+        return "\n".join(L) + "\n"
 
     # ----- position: chew a raw page before it is packed into an AI -----
     def chew(self, raw):
@@ -1422,16 +1539,61 @@ class Foliage:
                 out.append(f"  ponder: the {x} is " + " or ".join(f"{p} the {b}" for p, b in cands)
                            + ". I keep both")
 
+    def describe_one(self, key):
+        """bottle -> the red one; bottletwo -> the second one (or its color)."""
+        thing = self.instances.get(key, {}).get("thing", key)
+        for kind, d in self.props.get(key, {}).items():
+            if d.get("value"):
+                return f"the {d['value']} one"
+        n = self.instances.get(key, {}).get("n", 1)
+        return "the first one" if n == 1 else "the second one"
+
+    def which_do_you_mean(self, thing, out):
+        keys = [thing] + sorted(k for k, v in self.instances.items() if v["thing"] == thing)
+        if len(keys) < 2:
+            return
+        self.meant[thing] = {"cands": keys}
+        out.append(f"  open: which {thing}? " + " or ".join(self.describe_one(k) for k in keys) + ". I keep both")
+
+    def settle_meant(self, text, out):
+        """"The red one." / "I mean the blue one." / "The second bottle." settles it."""
+        m = re.match(r"^(?:I mean |Yes, )?(?:the )?([a-z]+) one\.?$", text, flags=re.I) or \
+            re.match(r"^(?:I mean )?the (second|first) ([a-z]+)\.?$", text, flags=re.I)
+        if not m:
+            return False
+        for thing, d in list(self.meant.items()):
+            for k in d["cands"]:
+                label = self.describe_one(k)
+                if (m.re.groups == 1 and label == f"the {m.group(1).lower()} one") or \
+                   (m.re.groups == 2 and label == f"the {m.group(1).lower()} one"
+                    and self.stem(m.group(2).lower()) == thing):
+                    del self.meant[thing]
+                    self.focus = [k]
+                    out.append(f"  settled: you mean {label} ({thing})")
+                    return True
+        return False
+
+    # Why a candidate is held. told: someone said it. guessed: she made it up
+    # from a frame. undecided: it was drawn or asked, and nobody said which.
+    # "seen" is for a sensor; she has none, so she never says she saw it.
     def pondering(self):
         items = []
+        for r in self.arrows:
+            if r["means"] is None:
+                items.append(f"the arrow {r['a']} to {r['b']}: join or move or look [undecided]")
+        for t, d in self.meant.items():
+            items.append(f"which {t}: " + " or ".join(self.describe_one(k) for k in d["cands"]) + " [undecided]")
         for x, h in self.held_loc.items():
-            items.append(f"the {x}: " + " or ".join(f"{p} the {b}" for p, b in h["cands"]))
+            items.append(f"the {x}: " + " or ".join(f"{p} the {b}" for p, b in h["cands"]) + " [told]")
         for x, kinds in self.props.items():
             for kind, d in kinds.items():
                 if len(d["cands"]) > 1:
-                    items.append(f"the {x}: " + " or ".join(d["cands"]))
+                    items.append(f"the {x}: " + " or ".join(d["cands"]) + " [told]")
         for w, d in self.mismatch.items():
-            items.append(f"{w}: " + " or ".join(self.said_kind(c) for c in d["cands"]))
+            items.append(f"{w}: " + " or ".join(self.said_kind(c) for c in d["cands"]) + " [told]")
+        for w, d in self.wonders.items():
+            if w in self.margin:
+                items.append(f"{w}: maybe {d['text']} [guessed]")
         return items
 
     def review(self):
@@ -1612,7 +1774,9 @@ class Foliage:
                 notes.append("  it: I do not know what it is")
                 return m.group(0)
             notes.append(f"  it = the {show(self.focus[0])}")
-            return m.group(1) + self.focus[0]
+            pre = m.group(1)
+            the = "the " if re.search(r"(?:move|moves|moved|put|puts|take|takes|paint|paints|carry|carries) $", pre) else ""
+            return pre + the + self.focus[0]
 
         # only where "it" is a thing: it is red / it is on the table / move it / is it red
         parts = re.split(r"(?<=[.!?]) +", text)
@@ -1654,6 +1818,24 @@ class Foliage:
 
     # ----- rules and acts: When / If ..., put / ask / do ... -----
     RULE_RE = r"^(?:When|If|Whenever) (.+?), (put|ask|do|say) (.+)$"
+
+    def negate_clause(self, c):
+        """it rains -> it does not rain; the door opens -> the door does not open;
+        the cup is red -> the cup is not red."""
+        c = c.strip()
+        if re.search(r"\b(is|are|am) ", c):
+            return re.sub(r"\b(is|are|am) ", r"\1 not ", c, count=1)
+        w = c.split()
+        if len(w) >= 2:
+            base = self.stem(w[-1].lower())
+            if base == w[-1].lower() and w[-1].endswith("s"):
+                base = w[-1][:-1]
+            return " ".join(w[:-1] + ["does not", base])
+        return c
+
+    def unless_to_if(self, text):
+        """Unless it rains, ... = If it does not rain, ..."""
+        return re.sub(r"\b[Uu]nless ([^,]+), ", lambda m: "If " + self.negate_clause(m.group(1)) + ", ", text)
 
     def cond_state(self, cond):
         """What the condition says about the room, if it is about the room:
@@ -1777,6 +1959,18 @@ class Foliage:
             rule["state"] = now
 
     def ask_rules(self, text, out):
+        m = re.match(r"^(?:Please )?[Ff]orget the rules?(?: about (?:the )?([a-z ]+?))?\.?$", text)
+        if m:
+            about = m.group(1)
+            keep, drop = [], []
+            for r in self.rules:
+                hay = (r["when"] + " " + str(r["arg"])).lower()
+                (drop if not about or all(self.stem(w) in hay or w in hay for w in about.split()) else keep).append(r)
+            self.rules = keep
+            out.append(f"  forgot {len(drop)} rule" + ("" if len(drop) == 1 else "s")
+                       + (f" about {about}" if about else "")
+                       if drop else f"  I have no rule about {about or 'that'}")
+            return True
         if re.match(r"^What rules do you have\?$", text):
             out.append("  " + "; ".join(f"when {r['when']}: {r['kind']} {r['arg']}" for r in self.rules)
                        if self.rules else "  I have no rules")
@@ -1794,6 +1988,21 @@ class Foliage:
         def sub(m):
             word, thing = m.group(1).lower(), self.thing_word(m.group(2))
             mine = [k for k, v in self.instances.items() if v["thing"] == thing]
+            if word == "one":
+                # "Two bottles are ... One bottle is red. One bottle is blue.":
+                # the first one is the bottle, the next one is a second bottle.
+                if sum(self.counts.get(thing, {}).values()) < 2:
+                    return m.group(0)
+                if not self.ones.get(thing):
+                    self.ones[thing] = 1
+                    return thing
+                n = len(mine) + 2
+                if n - 1 >= self.ones.get(thing, 0) + len(mine) and n <= 9:
+                    key = thing + NUM_NAME[n]
+                    self.instances[key] = {"thing": thing, "n": n}
+                    self.ones[thing] += 1
+                    return key
+                return m.group(0)
             if word in ("another", "a second"):
                 n = len(mine) + 2
                 key = thing + NUM_NAME[n]
@@ -1804,7 +2013,7 @@ class Foliage:
             if word == "the first" and mine:
                 return thing
             return m.group(0)
-        return re.sub(r"\b(another|a second|the second|the other|the first) ([a-z]+)\b",
+        return re.sub(r"\b(one|another|a second|the second|the other|the first) ([a-z]+)\b",
                       sub, text, flags=re.I)
 
     def pretty(self, line):
@@ -1830,6 +2039,9 @@ class Foliage:
         tail = f" It is still the {x}" + (f" ({', '.join(props)})." if props else ".")
         out.append(f"  moved: the {x} " + (f"was {had}, now {prep} {dest}." if old
                                           else f"is now {prep} {dest}.") + tail)
+        inside = [r[0] for r in self.relations if r[2] == x and r[1] == "in"]
+        if inside:
+            out.append("  with it: " + ", ".join(f"the {t} (in the {x})" for t in inside))
 
     def read_change(self, text, out):
         """I move the cup to the box. / I paint the cup blue. It is still the cup."""
@@ -2078,13 +2290,50 @@ class Foliage:
                     queue.append(path + [b])
         return None
 
+    UNDO_KEYS = ("things", "focus", "speaker", "last_person", "seen_today")
+
+    def snapshot(self):
+        return {k: copy.deepcopy(getattr(self, k, None)) for k in self.FIELDS + self.UNDO_KEYS}
+
+    def restore(self, snap):
+        for k, v in snap.items():
+            setattr(self, k, copy.deepcopy(v))
+
     def read_line(self, name, text, out):
         out.append(f"{name}: {text}")
+        m = re.match(r"^No, (?:I mean |it is |it was )?(?:the |a |an )?([a-z]+)\.?$", text.strip(), flags=re.I)
+        if m and self._undo:
+            snap, uname, utext, taken = self._undo
+            y = self.stem(m.group(1).lower())
+            if y in snap["things"] or y in self.things:
+                self.restore(snap)
+                self._undo = None
+                self.focus = [y] + [f for f in self.focus if f != y]
+                out.append(f"  correction: it is the {y}, not the {taken}. I read the line again")
+                n = len(out)
+                self.read_line(uname, utext, out)
+                del out[n]           # the line itself was already shown
+                return
+        raw_text = text
+        had_it = bool(re.search(r"\bit\b", text, flags=re.I))
+        snap0 = self.snapshot() if had_it else None
+        if name != "Folly" and not text.strip().endswith("?"):
+            self._undo = None            # a question does not take the last "it" away
+        text, let_go = strip_fillers(text)
+        text = self.unless_to_if(text)
+        if let_go:
+            out.append("  filler: " + ", ".join(dict.fromkeys(let_go)) + " (not asked)")
+        if not text:
+            return
         text = same_words(expand_short(text))
         self.register_names(text)
         self.mark_names(text)
         text = self.name_instances(text)
+        n_out = len(out)
         text = self.resolve_refs(text, out)
+        taken = [l for l in out[n_out:] if l.startswith("  it = the ")]
+        if taken and snap0 is not None:
+            self._undo = (snap0, name, raw_text, taken[0][len("  it = the "):])
         if name != "Folly" and name not in self.known and name not in self.place:
             self.put(name, 1.0)   # who is with Folly, in the room
         self.speaker = name
@@ -2178,6 +2427,47 @@ class Foliage:
             return None
         if self.read_facing(text, out) or self.ask_view(text, out):
             return None
+        m = re.match(r"^I circle (?:the |a |an )?([a-z]+)\.?$", text, flags=re.I)
+        if m:
+            x = self.stem(m.group(1).lower())
+            self.focus = [x]
+            if x not in self.circled:
+                self.circled.append(x)
+            out.append(f"  circle: {x} (you point at it; it is the one we talk about now)")
+            return None
+        m = re.match(r"^I draw an? arrow from (?:the |a |an )?([a-z]+) to (?:the |a |an )?([a-z]+)\.?$", text, flags=re.I)
+        if m:
+            a, b = self.stem(m.group(1).lower()), self.stem(m.group(2).lower())
+            self.arrows.append({"a": a, "b": b, "means": None, "asked": False})
+            out.append(f"  arrow: {a} to {b}. Maybe joined, maybe moved, maybe looking. "
+                       "I keep all three; nothing is changed yet")
+            return None
+        m = re.match(r"^The arrow (?:means|is) (?:a |to )?(join|joined|move|moved|look|looking)\.?$", text, flags=re.I)
+        if m:
+            open_ = [r for r in self.arrows if r["means"] is None]
+            if not open_:
+                out.append("  I do not see an arrow that is open")
+                return None
+            r = open_[-1]
+            kind = {"join": "join", "joined": "join", "move": "move", "moved": "move",
+                    "look": "look", "looking": "look"}[m.group(1).lower()]
+            r["means"] = kind
+            out.append(f"  settled: the arrow {r['a']} to {r['b']} means {kind} (told)")
+            if kind == "move":
+                self.move_thing(r["a"], "at", r["b"], out)
+            elif kind == "join":
+                if [r["a"], "near", r["b"]] not in self.relations:
+                    self.relations.append([r["a"], "near", r["b"]])
+                out.append(f"  {r['a']} is joined to {r['b']}")
+            else:
+                out.append(f"  the {r['a']} looks at the {r['b']}")
+            return None
+        m = re.match(r"^Which ([a-z]+) do you mean\?$", text)
+        if m:
+            self.which_do_you_mean(self.stem(m.group(1)), out)
+            return None
+        if self.meant and self.settle_meant(text, out):
+            return None
         if re.match(r"^What are you (?:pondering|thinking about)\?$", text):
             items = self.pondering()
             out.append("  " + "; ".join(items) if items else "  Nothing. I am not holding anything")
@@ -2256,7 +2546,14 @@ class Foliage:
                 if chain:
                     out.append(f"  yes: {x} {prep} " + f" {prep} ".join(chain[1:]))
                 else:
-                    out.append(f"  I do not know if {x} is {prep} {y}")
+                    now = [r for r in self.relations if r[0] == x and r[1] in self.EXCL]
+                    if now and prep in self.EXCL and y not in [r[2] for r in now]:
+                        _, p0, b0 = now[0]
+                        where = [r for r in self.relations if r[0] == b0 and r[1] in self.EXCL]
+                        tail = f" ({b0} {where[0][1]} {where[0][2]})" if where else ""
+                        out.append(f"  no: {x} is {p0} {b0}{tail}")
+                    else:
+                        out.append(f"  I do not know if {x} is {prep} {y}")
             return None
 
         # By the way, about shogi. -> bring it back from the dictionary
@@ -2700,7 +2997,8 @@ class Foliage:
             if not d["asked"]:
                 def q(w=w, d=d):
                     d["asked"] = True
-                    return self.question_for(w, d["cands"])
+                    qq = self.question_for(w, d["cands"])
+                    return FILLERS["hesitate"] + " " + qq[0].lower() + qq[1:]
                 asks.append(q)
         for x, kinds in self.props.items():
             for kind, d in kinds.items():
@@ -2709,11 +3007,17 @@ class Foliage:
                         d["asked"] = True
                         return self.prop_question(x, kind, d["cands"])
                     asks.append(q)
+        for r in self.arrows:
+            if r["means"] is None and not r["asked"]:
+                def q(r=r):
+                    r["asked"] = True
+                    return FILLERS["hesitate"] + f" does the arrow from the {r['a']} to the {r['b']} join, move, or look?"
+                asks.append(q)
         for x, h in self.held_loc.items():
             if not h["asked"]:
                 def q(x=x, h=h):
                     h["asked"] = True
-                    return f"Is the {x} " + " or ".join(f"{p} the {b}" for p, b in h["cands"]) + "?"
+                    return FILLERS["hesitate"] + f" is the {x} " + " or ".join(f"{p} the {b}" for p, b in h["cands"]) + "?"
                 asks.append(q)
         for kind, w in sorted(self.frame_guess.items(), key=lambda kv: -kv[1]):
             if w >= GUESS_ASK and kind not in self.frame_asked and not self.frame_kind:
@@ -2818,6 +3122,62 @@ def main(argv):
         print("Often seen, not known (maybe basic words):")
         print("\n".join(f.candidates()) or "  none yet")
         f.save()
+        return 0
+    if path == "--skcx":                  # a shared board in: scene read, candidates kept apart
+        import zipfile
+        with zipfile.ZipFile(argv[2]) as z:
+            names = z.namelist()
+            if "mimetype" not in names or not z.read("mimetype").decode("utf-8").strip().startswith("application/vnd.skcx"):
+                print("this is not a .skcx board")
+                return 1
+            scene = z.read("scene.txt").decode("utf-8") if "scene.txt" in names else ""
+            cands = z.read("candidates.txt").decode("utf-8") if "candidates.txt" in names else ""
+            marks = z.read("annotations/marks.txt").decode("utf-8") if "annotations/marks.txt" in names else ""
+            board = z.read("annotations/board.mmd").decode("utf-8") if "annotations/board.mmd" in names else ""
+        # marks drawn by a person: circle X / arrow A -> B, each read as a sentence
+        add = []
+        for line in marks.splitlines():
+            mm = re.match(r"^circle (\w+)$", line.strip())
+            if mm:
+                add.append(f"Human: I circle the {mm.group(1)}.")
+            mm = re.match(r"^arrow (\w+) -> (\w+)$", line.strip())
+            if mm:
+                add.append(f"Human: I draw an arrow from the {mm.group(1)} to the {mm.group(2)}.")
+        # fixed shapes, not hand lines: a Mermaid board. ((x)) = circled thing,
+        # A --> B = arrow (open), A -->|move| B = arrow already said to mean move.
+        for line in board.splitlines():
+            for mm in re.finditer(r"\b(\w+)\(\((\w+)\)\)", line):
+                if mm.group(2) != "Folly":
+                    add.append(f"Human: I circle the {mm.group(2)}.")
+            mm = re.search(r"(\w+)(?:\(\(\w+\)\))?\s*(?:-->|-\.->|---)\s*(?:\|(\w+)\|\s*)?(\w+)", line)
+            if mm and mm.group(2) in (None, "join", "move", "look"):
+                add.append(f"Human: I draw an arrow from the {mm.group(1)} to the {mm.group(3)}.")
+                if mm.group(2):
+                    add.append(f"Human: The arrow means {mm.group(2)}.")
+        if add:
+            scene = scene.rstrip("\n")
+            scene = scene[:-len("Later.")].rstrip("\n") if scene.endswith("Later.") else scene
+            scene += "\n" + "\n".join(add) + "\nLater.\n"
+        f = Foliage(argv[argv.index("--state") + 1] if "--state" in argv else None)
+        scene_in = scene
+        print(f.run(scene))
+        print("Candidates on the board (not settled, kept side by side):")
+        for line in cands.splitlines():
+            if line.strip() and not line.startswith("#"):
+                t = line.strip()
+                print("  " + (t[:-len("(maybe)")].rstrip() + " (maybe) [undecided]" if t.endswith("(maybe)") else t))
+        f.save()
+        if "--write" in argv:             # the board back: scene as it was, her view as shapes
+            import zipfile
+            outp = argv[argv.index("--write") + 1]
+            base = re.sub(r"\n(?:Human: .*\n)+(?=Later\.)", "\n", scene_in.rstrip("\n") + "\n")
+            held = "\n".join(f.pondering()) or "# nothing held"
+            with zipfile.ZipFile(outp, "w") as z:
+                z.writestr(zipfile.ZipInfo("mimetype"), "application/vnd.skcx+zip", compress_type=zipfile.ZIP_STORED)
+                z.writestr("scene.txt", scene.split("\nHuman: ")[0].rstrip("\n") + ("\nLater.\n" if "Later." in scene else "\n"))
+                z.writestr("candidates.txt", "# Candidates, not settled. Why each is held is in [ ].\n" + held + "\n")
+                z.writestr("annotations/board.mmd", f.board_mermaid())
+            print(f"wrote the board: {outp}")
         return 0
     if path == "--chew":                  # a raw page in, its meaning out
         with open(argv[2], encoding="utf-8") as fh:

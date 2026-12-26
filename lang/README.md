@@ -1,4 +1,4 @@
-# Foliage v3.2
+# Foliage v4.1
 
 Write sentences. The machine reads them.
 
@@ -23,6 +23,8 @@ python3 foliage.py --train text1.txt text2.txt --state state.json
 
 `--train` reads long texts for growth. The text is not kept; only counts of
 unknown words (basic-word candidates).
+
+`python3 foliage.py --skcx boards/sample.skcx` opens a board file (scene and candidates). With `--write out.skcx` it writes the board back.
 
 `python3 foliage.py --chew page.html` chews a raw page: it says what stays
 (things, places, relations, who thinks what, reasons, order) and what is left

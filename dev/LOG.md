@@ -1,5 +1,100 @@
 # Log
 
+- 2026-12-20 v4.1 Closing open items (round 1). Reported by example (--verify,
+  forty examples same; refer.out changed: see the last line below). Can be read now:
+  - "Folly: Why do you close the window?" then "Because it is cold." -> the
+    reason is kept; asked again she says "because it is cold"              answer.fol
+  - "Unless it rains, put the cup on the shelf." = "If it does not rain, ..." answer.fol
+  - "Forget the rule about the door." / "Forget the rules."               answer.fol
+  - "The ball is on the table. I move it to the box." then "No, the table."
+    -> "correction: it is the table, not the ball. I read the line again",
+    and the table is the one moved                                         correct.fol
+  - Found on the way: "I move it to the box." did not move anything (the
+    word "the" was missing after "it" was replaced). Fixed; refer.out now shows
+    "moved: the second cup ..."                                            refer.fol
+  OPEN: resolved items removed (word forms, "if not / and / or", minds in
+  minds, "it / this one"); "How many basic words" updated.
+
+- 2026-12-20 v4.0 Fillers (batch C, last). Reported by example (--verify,
+  thirty-eight examples same; meaning, mismatch, negate .out changed only in
+  the question line). Table: lang/fillers.txt. Can be read now:
+  - "Um, the cup is on the table." -> "filler: um (not asked)", then the cup  filler.fol
+  - "Well, the cup is red, you know." -> well and you know let go            filler.fol
+  - "Actually, I like the red cup. So, I want to buy a red cup." -> openers
+    with a comma are let go                                                 filler.fol
+  - "Hmm..." alone is a line with only a filler                             filler.fol
+  - "Then I went home." has no comma: it stays the plain word (order)      filler.fol
+  - Speaking: before a hard question (a contradiction, two places, an arrow)
+    she says "Hmm, is shogi a game or a sport?"                             mismatch.fol, negate.fol
+
+- 2026-12-20 v3.9 The board goes back: one round trip. Reported by example
+  (--verify, thirty-seven examples same). Can be done now:
+  - `python3 lang/foliage.py --skcx boards/arrow.skcx --write out.skcx` reads
+    the board, then writes a new one: the scene as it was, candidates with why
+    ([undecided]), and annotations/board.mmd with what she understood as fixed
+    shapes (cup -->|in| box, cup --> table, box((box)))   boards/arrow.skcx
+  - reading out.skcx again and writing again gives the same board.mmd
+    (checked by hand: roundtrip-same)
+  - Found on the way: a circle left the "it" list as text, not a list; fixed.
+
+- 2026-12-20 v3.8 Why a candidate is held. Reported by example (--verify,
+  thirty-seven examples same; arrow, inward, which .out changed only in the
+  pondering lines). "What are you pondering?" now says:
+  - the cup: on the table or in the box [told]                            inward.fol
+  - zorb: maybe something you play with [guessed]                         inward.fol
+  - the arrow cup to table: join or move or look [undecided]              arrow.fol
+  - which bottle: the red one or the blue one [undecided]                 which.fol
+  - board candidates "(maybe)" are shown as [undecided]                   boards/sample.skcx
+
+- 2026-12-20 v3.7 Board marks are Mermaid, not hand lines (作者's direction).
+  Reported by example (--verify, thirty-seven examples same).
+  - `--skcx boards/arrow.skcx`: annotations/board.mmd has "box((box))" and
+    "cup --> table": circle on the box; the arrow stays join / move / look and
+    she asks at the break                                    boards/arrow.skcx
+  - `--skcx boards/arrow_told.skcx`: "cup -->|move| table" is the arrow said
+    to mean move: the cup is moved at once                   boards/arrow_told.skcx
+
+- 2026-12-20 v3.6 Marks on the board, one vague line (SKCX trial 3). Reported
+  by example (--verify, thirty-seven examples same). Can be read now:
+  - "I circle the box." -> the box is the one we talk about now           arrow.fol
+  - "I draw an arrow from the cup to the table." -> kept as join / move /
+    look, nothing changed; "What are you pondering?" lists it; at the break
+    she asks "Does the arrow from the cup to the table join, move, or look?"  arrow.fol
+  - "The arrow means move." -> settled (told), and the cup is moved: the
+    relations change only now                                              arrow.fol
+  - `--skcx boards/arrow.skcx` reads annotations/marks.txt ("circle box",
+    "arrow cup -> table") as these sentences                               boards/arrow.skcx
+
+- 2026-12-20 v3.5 A box with a cup in it is moved (SKCX trial 2). Reported by
+  example (--verify, thirty-six examples same). Can be read now:
+  - "The cup is in the box. The box is on the table. I move the box to the
+    shelf." -> "with it: the cup (in the box)"                            carry.fol
+  - "Where is the cup?" -> "cup in box; box at shelf" (the box is somewhere too)  carry.fol
+  - "Is the cup on the table?" -> "no: cup is in box (box at shelf)"      carry.fol
+
+- 2026-12-20 v3.4 Two bottles, SKCX trial 1. Reported by example (--verify,
+  thirty-five examples same). Can be read now:
+  - "Two bottles are on the table. One bottle is red. One bottle is blue."
+    is two bottles: the bottle is red, the second bottle is blue          which.fol, boards/sample.skcx
+  - "Folly: Which bottle do you mean?" stays open: "open: which bottle? the
+    red one or the blue one. I keep both"; "What are you pondering?" lists it;
+    "The blue one." settles it                                             which.fol
+
+- 2026-12-20 v3.3 Textbook vol.1 read; board file (.skcx) opened. Reported by
+  example (--verify, thirty-four examples same).
+  - foliage_textbook_vol1 (30 Simple English Wikipedia articles, 74,533 words)
+    read with --train, outside the repository, nothing stored but counts.
+    First reading: 28% of the words not known. Added the general words that
+    came up most (about 190 words under "# from reading" in words.txt:
+    different, example, surface, liquid, important, ...), plus the stem
+    for bigger / fastest / slowly in counting. File headers and == headings ==
+    are not read as prose. Still unknown and often seen: domain words
+    (hydrogen, crust, feathers, composers) - left as candidates.
+  - `--skcx lang/boards/sample.skcx` opens a board file: reads scene.txt as
+    sentences, shows candidates.txt side by side, not merged.
+    sample.skcx: "Two bottles are on the table." -> count two; the red / blue
+    candidates stay beside it, and she asks "Is the bottle red or blue?"
+
 - 2026-12-20 v3.2 Training, first reading. Reported by example (--verify,
   thirty-four examples same). I tried --train on summaries of children's
   news (US: DOGO News, Europe: ESA Kids, UK: Newsround page). The fetch tool

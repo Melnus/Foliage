@@ -1,0 +1,26 @@
+Hi Folly.
+  scene start
+John: The cup is in the box. The box is on the table.
+John: I move the box to the shelf.
+  moved: the box was on table, now at shelf. It is still the box.
+  with it: the cup (in the box)
+Folly: Where is the cup?
+  cup in box; box at shelf
+Folly: Where is the box?
+  box at shelf
+Folly: Is the cup on the table?
+  no: cup is in box (box at shelf)
+Folly: Is the box on the table?
+  no: box is at shelf
+Later.
+  scene end. I keep the scene, not only the end.
+Folly: Is this a house?
+  (1 more question waits for the next break)
+In my head:
+  nothing yet
+Links:
+  box - cup 0.3
+  box - table 0.3
+  box - shelf 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

@@ -1,0 +1,28 @@
+Hi Folly.
+  scene start
+John: Um, the cup is on the table.
+  filler: um (not asked)
+John: Well, the cup is red, you know.
+  filler: well (not asked)
+  the cup is red
+John: Actually, I like the red cup. So, I want to buy a red cup.
+  filler: actually, so (not asked)
+  want: "I want to buy a red cup" is a wish, not yet
+John: Hmm...
+  filler: hmm (not asked)
+John: Then I went home. The box, like, is under the shelf.
+  filler: like (not asked)
+  order: i want to buy a red cup before i went home
+Folly: Where is the cup?
+  cup on table
+Folly: What color is the cup?
+  cup is red
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  nothing yet
+Links:
+  cup - table 0.3
+  box - shelf 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

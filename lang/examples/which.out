@@ -1,0 +1,21 @@
+Hi Folly.
+  scene start
+John: Two bottles are on the table.
+  count: bottle on table = two
+John: One bottle is red. One bottle is blue.
+  the bottle is red
+  the second bottle is blue
+Folly: Which bottle do you mean?
+  open: which bottle? the red one or the blue one. I keep both
+Folly: What are you pondering?
+  which bottle: the red one or the blue one [undecided]
+John: The blue one.
+  settled: you mean the blue one (bottle)
+Folly: What are you pondering?
+  Nothing. I am not holding anything
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  nothing yet
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

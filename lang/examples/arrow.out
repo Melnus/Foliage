@@ -1,0 +1,26 @@
+Hi Folly.
+  scene start
+John: The cup is in the box.
+John: I draw an arrow from the cup to the table.
+  arrow: cup to table. Maybe joined, maybe moved, maybe looking. I keep all three; nothing is changed yet
+Folly: What are you pondering?
+  the arrow cup to table: join or move or look [undecided]
+Folly: Where is the cup?
+  cup in box
+John: I circle the box.
+  circle: box (you point at it; it is the one we talk about now)
+John: The arrow means move.
+  settled: the arrow cup to table means move (told)
+  moved: the cup was in box, now at table. It is still the cup.
+Folly: Where is the cup?
+  cup at table
+Folly: What are you pondering?
+  Nothing. I am not holding anything
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  nothing yet
+Links:
+  box - cup 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

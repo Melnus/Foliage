@@ -1,5 +1,16 @@
 # Decisions
 
+- 2026-12-20 Every held candidate says why: [told] someone said it, [guessed]
+  she made it from a frame, [undecided] it was drawn or asked and nobody said
+  which. [seen] is kept for a sensor and is never said without one: with no
+  sensor she does not pretend to have observed the outside.
+
+- 2026-12-20 SKCX marks are fixed shapes (Mermaid), never hand lines. Hand
+  drawing would need line recognition. ((box)) is a circled thing, A --> B an
+  open arrow, A -->|move| B an arrow already said to mean move. The meaning
+  (join / move / look) stays in the words, not in the shape. marks.txt was
+  only a first sketch; the board is annotations/board.mmd.
+
 - 2026-12-20 wonder is a guess inside her head (lang/frames.txt: verb ->
   kind). It is never written into the dictionary; review lets it go.
   ponder holds two places for one thing; asking and the same answer twice

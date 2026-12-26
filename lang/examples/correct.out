@@ -1,0 +1,27 @@
+Hi Folly.
+  scene start
+John: The ball is on the table.
+John: I move it to the box.
+  it = the ball
+  moved: the ball was on table, now at box. It is still the ball.
+Folly: Where is the ball?
+  ball at box
+John: No, the table.
+  correction: it is the table, not the ball. I read the line again
+  it = the table
+  moved: the table is now at box. It is still the table.
+Folly: Where is the ball?
+  ball on table; table at box
+Folly: Where is the table?
+  table at box
+Later.
+  scene end. I keep the scene, not only the end.
+Folly: Is this a house?
+  (1 more question waits for the next break)
+In my head:
+  nothing yet
+Links:
+  ball - table 0.3
+  box - table 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

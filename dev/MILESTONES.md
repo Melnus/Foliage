@@ -59,7 +59,7 @@ B. (done v2.9) Inward verbs (what she does inside, before she says anything):
      disagree she does not overwrite; she stays "thinking".
    - review: look back later. After a new definition or a correction, before
      sleep, look at old hypotheses and let go of the ones not needed.
-C. (LAST, moved to the end by 作者 on 2026-12-20: do D and E first) Fillers (later in order): um, uh, well, like, you know. She does not ask about
+C. (done v4.0; was moved last by 作者) Fillers (later in order): um, uh, well, like, you know. She does not ask about
    them when reading. When speaking they are a place to hesitate. Written
    markers are on the same shelf: Well, So, Now, Then, Actually, Basically,
    In fact, Of course, By the way, Anyway, Hmm. (By the way already works.)
@@ -77,3 +77,15 @@ E. (first step done v3.1: --chew) Position. Folly can chew a raw crawled page be
    Unknown words go to the margin, contradictions stay as candidates, what is
    not used is forgotten in sleep. It is compression of meaning, not tokens:
    what was not understood stays as a margin.
+F. (first step v3.3) Textbook vol.1 and SKCX (from 作者's handover 2026-12-20).
+   - Textbook vol.1: read with --train. Next: vol.2 (picture-book / intro level),
+     lecture notes, paper summaries. Sources by RSS/API: DOGO News RSS, Science
+     News Explores RSS, Simple English Wikipedia API, Gutenberg children's classics.
+   - SKCX: a shared whiteboard file (.skcx, an epub-like zip: mimetype, scene.txt,
+     board snapshot, human marks, candidates with reasons). Folly draws the
+     scene as one picture, a person marks it (tap a thing = circle, thing to
+     thing = arrow), she reads it back as candidates and confirms. Candidates are
+     not merged; reasons are told / seen / guessed / undecided. Three small
+     trials: two bottles, which is open; a cup in a box moved with the box;
+     one vague line given candidates, not decided. Base maybe Excalidraw, never
+     shown to the person.
