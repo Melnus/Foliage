@@ -113,6 +113,31 @@ safe dangerous strong weak rich poor cheap expensive
 free busy ready sure active idle public private local remote
 online offline secret
 
+# calendar
+monday tuesday wednesday thursday friday saturday sunday
+january february march april may june july august september october november december
+christmas easter halloween birthday vacation
+
+# spelling and region: in the next section the left word is read as the right word
+# same as
+mum mom
+mummy mom
+mommy mom
+daddy dad
+colour color
+grey gray
+neighbour neighbor
+favourite favorite
+centre center
+
+# more words
+something someone everyone anyone anything nothing everything everybody somebody nobody
+money history life way machine nice fun great lot
+shall
+become grow beat begin build buy choose draw drive fall feel fly find forget hear hold
+keep leave lead pay sit sell send speak stand teach tell understand wake wear break swim sing
+final popular especially nearly version date site content
+
 # place
 here there front behind above below left next beside far near
 up down side middle top bottom inside outside center edge corner

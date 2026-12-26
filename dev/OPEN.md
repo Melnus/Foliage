@@ -1,5 +1,17 @@
 # Open
 
+- Chew: a command, not yet a sentence form. Real crawled pages (long, noisy,
+  lists, tables) are not tried. What stays is counted, not yet written out as
+  a pack for an AI.
+
+- Training: only counts so far. Candidates are not yet moved into words.txt
+  (a person decides). Scenes do not yet stick to the candidate words. The
+  step to textbooks and papers needs sentences read for meaning, not only counts.
+
+- wonder only reads verb frames (frames.txt). Omitted words, irony and
+  split meanings are not detected yet. ponder covers one thing in two
+  places, props and mismatch. review only lets go of wonders and held places.
+
 - Weight numbers are placeholders: repeat, feeling, first time, that,
   sleep decay, floor, keep slows, margin fade, scene feeling and line
   fade (constants at the top of foliage.py). Decide by running
@@ -92,3 +104,12 @@
   names of the world are built in (nothing about Chiba or Japan is known
   until told). "North of", distances between places, and a place that
   has two parents (a city in two prefectures) are not read.
+- Room fading: 3 and 8 nights are guesses. Should a fact with feeling
+  (a happy scene) last longer, like scenes do? Rules and instances still
+  do not fade by this; minds and reasons fade with the lines.
+- Names: a name that starts a sentence and has no verb after it is still
+  asked about. Is a name a person or a place? She does not ask yet.
+  Short forms: 's after a name (Neil's) is possessive; "let's", "o'clock",
+  "ma'am" and quoted words are not read. Budget: which question is worth
+  asking first (a contradiction? a word seen three times?) is only the
+  order of the code.

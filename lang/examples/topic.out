@@ -4,6 +4,7 @@ John: I go to the shogi club after school.
   see shogi: I do not know it yet (1)
 John: We play shogi in the club room.
   see shogi: I do not know it yet (2)
+  wonder: shogi is maybe a game or a sport
 John: I want to win at shogi tomorrow.
   see shogi: I do not know it yet (3)
   want: "I want to win at shogi tomorrow" is a wish, not yet

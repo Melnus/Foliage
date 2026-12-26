@@ -1,0 +1,12 @@
+# What a word probably is, from what is done with it. She only wonders:
+# "maybe zorb is something you play with". A guess in her head, not an answer.
+# Longer frames first. The thing is the last word of what follows.
+play with: something you play with
+play: a game or a sport
+eat: food
+drink: a drink
+read: something you read
+wear: something you wear
+go to: a place
+live in: a place
+ride: a vehicle

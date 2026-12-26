@@ -1,0 +1,42 @@
+Hi Folly.
+  scene start
+John: I play with the zorb. I eat the wug. I play with the zorb.
+  see zorb: I do not know it yet (1)
+  wonder: zorb is maybe something you play with
+  see wug: I do not know it yet (1)
+  wonder: wug is maybe food
+  see zorb: I do not know it yet (2)
+John: I wonder where the cup is.
+  wonder: where the cup is
+  I do not know where the cup is
+John: The cup is on the table.
+John: I wonder where the cup is.
+  wonder: where the cup is
+  cup on table
+John: The cup is in the box.
+  ponder: the cup is on the table or in the box. I keep both
+Folly: What are you pondering?
+  the cup: on the table or in the box
+Folly: Is the cup on the table or in the box?
+  ask the cup: on the table or in the box
+John: The cup is in the box.
+  settled: the cup is in the box (not: on the table)
+Folly: What are you pondering?
+  Nothing. I am not holding anything
+John: Zorb is a toy.
+  learn zorb toy (I can read 2 old lines now)
+Folly: Good night.
+  review: let go of: zorb is maybe something you play with (zorb is known now)
+  sleep
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  zorb toy weight 1.00
+Links:
+  box - cup 0.4
+  cup - table 0.2
+  toy - zorb 0.2
+In the margin:
+  wug (1)
+Scenes:
+  day 2 feeling none 0.50 lines 1.00

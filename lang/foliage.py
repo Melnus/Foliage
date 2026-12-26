@@ -19,7 +19,7 @@ import math
 import hashlib
 from collections import Counter
 
-VERSION = "2.6"
+VERSION = "3.2"
 
 # Words Folly knows from the start: words.txt, Simple English.
 def load_basic():
@@ -57,7 +57,50 @@ SEED_THINGS = load_section("things") | load_section("people")
 NOT_THING = (load_section("be and do") | load_section("small words")
              | load_section("time") | load_section("feeling")
              | load_section("how it is") | load_section("go and move")
-             | load_section("place"))
+             | load_section("place") | load_section("calendar")
+             | load_section("more words"))
+
+def load_same():
+    """mum -> mom, colour -> color: the section "same as" of words.txt."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "words.txt")
+    pairs, on = {}, False
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("#"):
+                    on = line[1:].strip() == "same as"
+                    continue
+                parts = line.split()
+                if on and len(parts) == 2:
+                    pairs[parts[0]] = parts[1]
+    except OSError:
+        pass
+    return pairs
+
+SAME = load_same()
+
+SHORT = [(r"\b[Cc]an't\b", "can not"), (r"\b[Ww]on't\b", "will not"),
+         (r"\b([Dd]o|[Dd]oes|[Dd]id|[Ii]s|[Aa]re|[Ww]as|[Ww]ere|[Hh]ave|[Hh]as|[Hh]ad|"
+          r"[Cc]ould|[Ww]ould|[Ss]hould)n't\b", r"\1 not"),
+         (r"\b(it|that|there|what|he|she|who|here|It|That|There|What|He|She|Who|Here)'s\b", r"\1 is"),
+         (r"\b(I|you|we|they|You|We|They)'re\b", r"\1 are"), (r"\bI'm\b", "I am"),
+         (r"\b(I|you|we|they|You|We|They)'ve\b", r"\1 have"),
+         (r"\b(I|you|he|she|it|we|they|You|He|She|It|We|They)'ll\b", r"\1 will"),
+         (r"\b(I|you|he|she|it|we|they|You|He|She|It|We|They)'d\b", r"\1 would")]
+
+def expand_short(text):
+    """can't = can not. The t and s are not words to ask about."""
+    for pat, rep in SHORT:
+        text = re.sub(pat, rep, text)
+    return text
+
+def same_words(text):
+    """mum is mom. The spelling of a region is the same word."""
+    def sub(m):
+        w = m.group(0)
+        r = SAME.get(w.lower())
+        return (r.capitalize() if w[0].isupper() else r) if r else w
+    return re.sub(r"[A-Za-z]+", sub, text)
 
 def load_kinds():
     """Kinds of places and what is expected in them: lang/places.txt."""
@@ -75,6 +118,26 @@ def load_kinds():
     return kinds
 
 KINDS = load_kinds()
+
+def load_frames():
+    """What a word probably is, from the verb it is used with: lang/frames.txt."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "frames.txt")
+    frames = []
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.split("#")[0].strip()
+                if ":" in line:
+                    k, rest = line.split(":", 1)
+                    frames.append((k.strip(), rest.strip()))
+    except OSError:
+        pass
+    return sorted(frames, key=lambda kv: -len(kv[0]))
+
+FRAMES = load_frames()
+NAMES_SKIP = set()
+SMALL_STOP = {"a", "an", "the", "of", "to", "in", "on", "at", "is", "are", "was", "were",
+              "and", "or", "it", "its", "i", "you", "he", "she", "we", "they", "be", "that", "this"}
 
 def load_properties():
     """Kinds of property and their words: lang/properties.txt."""
@@ -110,6 +173,9 @@ def load_transitive():
     return out
 
 TRANSITIVE = load_transitive()
+UNSURE_DAYS = 3      # a fact of the room nobody mentioned for this long: "not sure now"
+FORGET_DAYS = 8      # and for this long: gone from the room (placeholders)
+ASK_BUDGET = 1       # questions she asks at one break; the rest wait
 GUESS_ASK = 0.6      # ask "Is this a house?" when a guess is this strong
 GUESS_STEP = 0.3     # each expected word seen adds this to a guess
 GUESS_NIGHT = 0.5    # a guess left alone fades in sleep
@@ -174,7 +240,12 @@ class Foliage:
         self.causes = []         # {"cause","effect","w"}: A is why B (told)
         self.minds = {}          # person -> [{"kind","text","neg","w"}]: theirs, not mine
         self.last_person = None  # who he / she is
+        self.wonders = {}        # word -> {"text", "n"}: maybe it is ..., only in her head
+        self.held_loc = {}       # thing -> {"cands": [[prep, place]], "asked"}: two places, held
+        self.told = {}           # key -> [day, value]: when a fact of the room was last said
+        self.forgot = []         # what left the room in the last night
         self.persons = []        # people she knows by name (lower case)
+        self.names = []          # a capital word inside a sentence: a name, not a word to ask
         self.placenames = []     # names of places: kashiwa, chiba (lower case)
         self.name_seen = {}      # place name -> how often it came up
         self.here = None         # the place name she was told she is in
@@ -200,13 +271,17 @@ class Foliage:
         self.frame_asked = []    # kinds already asked about
         self.where_asked = []    # things already asked: where is it?
         self.day = 1
+        self.heard = {}          # word -> times seen in reading (counts only)
+        self.heard_with = {}     # word -> {known word: times}: what it sat next to
+        self.heard_in = {}       # word -> number of readings it came up in
+        self.reading = {"readings": 0, "sentences": 0, "known": 0, "unknown": 0}
         if state_path and os.path.exists(state_path):
             self.load()
 
     # ----- state -----
     FIELDS = ("dictionary", "margin", "margin_lines", "margin_weight",
               "margin_keep", "scene", "scene_feeling", "scene_words",
-              "scene_claims", "mismatch", "denied", "scenes", "links", "place", "things", "relations", "props", "timeline", "before", "causes", "minds", "persons", "focus", "rules", "acts", "instances", "placenames", "name_seen", "here", "here_asked", "counts", "last_count", "talkers", "heading", "own", "poss", "facing_wait", "known", "frame_guess",
+              "scene_claims", "mismatch", "denied", "scenes", "links", "place", "things", "relations", "props", "timeline", "before", "causes", "minds", "persons", "focus", "rules", "acts", "instances", "wonders", "held_loc", "heard", "heard_with", "heard_in", "reading", "told", "names", "placenames", "name_seen", "here", "here_asked", "counts", "last_count", "talkers", "heading", "own", "poss", "facing_wait", "known", "frame_guess",
               "frame_kind", "frame_asked", "where_asked", "day")
 
     def save(self):
@@ -332,6 +407,7 @@ class Foliage:
         Fading is not deleting. Returns what left the head and the margin."""
         self.day += days
         faded, slipped = [], []
+        self.forgot = self.forget_old_facts()
         # What happened fades like the line details do. Order words go with it.
         for e in self.timeline:
             e["w"] = round(e["w"] * LINES_NIGHT ** days, 3)
@@ -544,7 +620,23 @@ class Foliage:
                  "met": "meet", "got": "get", "made": "make", "won": "win",
                  "lost": "lose", "ate": "eat", "ran": "run", "wrote": "write",
                  "seen": "see", "given": "give", "gone": "go", "taken": "take",
-                 "known": "know", "written": "write", "eaten": "eat"}
+                 "known": "know", "written": "write", "eaten": "eat",
+                 "became": "become", "grown": "grow", "grew": "grow",
+                 "children": "child", "men": "man", "women": "woman",
+                 "people": "people", "began": "begin", "begun": "begin",
+                 "built": "build", "bought": "buy", "chose": "choose",
+                 "chosen": "choose", "drew": "draw", "drawn": "draw",
+                 "drove": "drive", "driven": "drive", "fell": "fall",
+                 "fallen": "fall", "felt": "feel", "flew": "fly",
+                 "found": "find", "forgot": "forget", "heard": "hear",
+                 "held": "hold", "kept": "keep", "left": "leave",
+                 "led": "lead", "paid": "pay", "sat": "sit", "sold": "sell",
+                 "sent": "send", "spoke": "speak", "spoken": "speak",
+                 "stood": "stand", "taught": "teach", "told": "tell",
+                 "understood": "understand", "woke": "wake", "wore": "wear",
+                 "worn": "wear", "broke": "break", "broken": "break",
+                 "did": "do", "done": "do", "had": "have", "swam": "swim",
+                 "swum": "swim", "sang": "sing", "sung": "sing"}
 
     def stem(self, word):
         """English grammar, not a list: rains/rained/raining are rain.
@@ -1151,7 +1243,7 @@ class Foliage:
         if m:
             if self.here:
                 up = self.up_chain(self.here)
-                out.append("  in " + ", in ".join(up))
+                out.append("  in " + ", in ".join(up) + self.stale("here"))
             else:
                 out.append("  I do not know where we are")
             return True
@@ -1173,7 +1265,8 @@ class Foliage:
                 out.append("  " + " in ".join(up) if len(up) > 1
                            else f"  I do not know where {x} is")
                 return True
-            got = [f"{a} {p} {b}" for a, p, b in self.relations if a == x]
+            got = [f"{a} {p} {b}" + self.stale(f"rel|{a}|{p}|{b}")
+                   for a, p, b in self.relations if a == x]
             out.append("  " + "; ".join(got) if got else f"  I do not know where the {x} is")
             return True
         m = re.match(r"Does ([A-Z][a-z]+) (know|think|want) (?:that )?(.+)\?$", text)
@@ -1200,6 +1293,231 @@ class Foliage:
             return True
         return False
 
+    # ----- training: grow by reading. The text is not kept, only counts -----
+    TRAIN_CAND = 3      # seen this many times, and not known: a basic-word candidate
+    NEIGHBOURS = 4      # a word keeps only a few known words it sat next to
+
+    def is_known_word(self, w):
+        return (w in BASIC or w in self.dictionary or w in self.things
+                or self.stem(w) in BASIC or self.stem(w) in self.dictionary
+                or self.stem(w) in self.things)
+
+    def train(self, text):
+        """Read a long text for growth. Nothing of the text is stored: only how
+        often an unknown word came up, which known words it sat next to, and
+        in how many readings. Names in the middle of a sentence are not asked."""
+        text = same_words(expand_short(text))
+        sentences = [x for x in re.split(r"(?<=[.!?])\s+|\n+", text) if x.strip()]
+        seen_here = set()
+        k = u = 0
+        for sent in sentences:
+            toks = re.findall(r"[A-Za-z][A-Za-z-]*", sent)
+            for i, tok in enumerate(toks):
+                if len(tok) < 2 or (i > 0 and tok[0].isupper()):
+                    continue                       # names are not asked about
+                w = tok.lower().strip("-")
+                if self.is_known_word(w) or w in NAMES_SKIP:
+                    k += 1
+                    continue
+                u += 1
+                self.heard[w] = self.heard.get(w, 0) + 1
+                seen_here.add(w)
+                near = self.heard_with.setdefault(w, {})
+                for j in (i - 2, i - 1, i + 1, i + 2):
+                    if 0 <= j < len(toks):
+                        n = toks[j].lower()
+                        if self.is_known_word(n) and n not in SMALL_STOP:
+                            near[n] = near.get(n, 0) + 1
+                if len(near) > self.NEIGHBOURS * 3:   # keep the most seen only
+                    keep = sorted(near.items(), key=lambda kv: -kv[1])[:self.NEIGHBOURS]
+                    self.heard_with[w] = dict(keep)
+        for w in seen_here:
+            self.heard_in[w] = self.heard_in.get(w, 0) + 1
+        rc = self.reading
+        rc["readings"] += 1
+        rc["sentences"] += len(sentences)
+        rc["known"] += k
+        rc["unknown"] += u
+        return len(sentences), k, u
+
+    def candidates(self, top=20):
+        """Often seen, not known: maybe a basic word. Most seen first."""
+        rows = [(w, n) for w, n in self.heard.items() if n >= self.TRAIN_CAND]
+        rows.sort(key=lambda kv: (-kv[1], kv[0]))
+        out = []
+        for w, n in rows[:top]:
+            near = sorted(self.heard_with.get(w, {}).items(), key=lambda kv: -kv[1])
+            out.append(f"  {w} ({n}, in {self.heard_in.get(w, 1)} readings)"
+                       + (": with " + ", ".join(a for a, _ in near[:self.NEIGHBOURS]) if near else ""))
+        return out
+
+    # ----- position: chew a raw page before it is packed into an AI -----
+    def chew(self, raw):
+        """Read raw page text (tags allowed). Keep what is meant: things,
+        places, relations, who thinks what, reasons, order. What is not
+        understood stays as margin. Meaning is compressed, not tokens."""
+        text = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", raw, flags=re.S | re.I)
+        text = re.sub(r"<[^>]+>", " ", text)
+        text = re.sub(r"&[a-z]+;", " ", text)
+        text = re.sub(r"[ \t]+", " ", text)
+        sents = [x.strip() for x in re.split(r"(?<=[.!?])\s+|\n+", text) if len(x.split()) >= 3]
+        before = {k: len(getattr(self, k)) for k in ("things", "relations", "minds", "causes", "timeline", "before")}
+        words_in = sum(len(x.split()) for x in sents)
+        lines = ["Hi Folly."] + [f"Page: {x}" for x in sents if x[-1] in ".!?"] + ["Later."]
+        out = self.run("\n".join(lines)).splitlines()
+        kept = {k: len(getattr(self, k)) - before[k] for k in before}
+        meant = sum(max(v, 0) for v in kept.values())
+        return {"sentences": len(sents), "words": words_in, "kept": kept,
+                "meant": meant, "margin": len(self.margin), "out": out}
+
+    # ----- inward verbs: wonder, ponder, review ---------------------
+    EXCL = ("on", "in", "under", "at")
+
+    def wonder_about(self, text, unknown, out):
+        """An unknown word after a verb she knows: maybe it is that kind of thing.
+        Only a guess in her head; it helps her ask better."""
+        low = text.lower().rstrip(".!? ")
+        for verb, kind in FRAMES:
+            for m in re.finditer(r"\b" + verb + r" ((?:the |a |an |my |your )?[a-z]+(?: [a-z]+)?)", low):
+                np_words = m.group(1).split()
+                while np_words and np_words[0] in ("the", "a", "an", "my", "your"):
+                    np_words.pop(0)
+                for stop in ("and", "with", "in", "on", "at", "to", "of", "for"):
+                    if stop in np_words:
+                        np_words = np_words[:np_words.index(stop)]
+                if not np_words:
+                    continue
+                head = self.stem(np_words[-1])
+                if head in unknown and head not in self.dictionary:
+                    w = self.wonders.setdefault(head, {"text": kind, "n": 0})
+                    if w["n"] == 0:
+                        out.append(f"  wonder: {head} is maybe {kind}")
+                    w["n"] += 1
+        return
+
+    def check_held(self, x, prep, y, text, out):
+        """The same thing in two places: do not choose. Hold both, and ask."""
+        if re.search(r"\b(?:one|two|three|four|five|six|seven|eight|nine|ten|many|some|all|both|there are|are)\b|\d", text.lower()):
+            return                      # counts of a kind, not one thing in two places
+        if prep not in self.EXCL or re.search(r"\b(?:move|moves|moved|put|puts|carry|carries|carried|take|takes|took)\b", text.lower()):
+            return
+        h = self.held_loc.get(x)
+        if h and h["asked"] and [prep, y] in h["cands"]:      # the answer settles it
+            others = [c for c in h["cands"] if c != [prep, y]]
+            self.relations = [r for r in self.relations
+                              if not (r[0] == x and [r[1], r[2]] in others)]
+            del self.held_loc[x]
+            out.append(f"  settled: the {x} is {prep} the {y} (not: "
+                       + ", ".join(f"{p} the {b}" for p, b in others) + ")")
+            return
+        old = [[p, b] for a, p, b in self.relations
+               if a == x and p in self.EXCL and [p, b] != [prep, y] and b != y
+               and not self.derive(y, "in", b) and not self.derive(b, "in", y)]
+        if old:
+            cands = (h["cands"] if h else []) + [c for c in old if not h or c not in h["cands"]]
+            if [prep, y] not in cands:
+                cands.append([prep, y])
+            self.held_loc[x] = {"cands": cands, "asked": h["asked"] if h else False}
+            if not h or len(h["cands"]) != len(cands):
+                out.append(f"  ponder: the {x} is " + " or ".join(f"{p} the {b}" for p, b in cands)
+                           + ". I keep both")
+
+    def pondering(self):
+        items = []
+        for x, h in self.held_loc.items():
+            items.append(f"the {x}: " + " or ".join(f"{p} the {b}" for p, b in h["cands"]))
+        for x, kinds in self.props.items():
+            for kind, d in kinds.items():
+                if len(d["cands"]) > 1:
+                    items.append(f"the {x}: " + " or ".join(d["cands"]))
+        for w, d in self.mismatch.items():
+            items.append(f"{w}: " + " or ".join(self.said_kind(c) for c in d["cands"]))
+        return items
+
+    def review(self):
+        """Look back before sleeping. A guess that is not needed any more goes."""
+        lines = []
+        for w in list(self.wonders):
+            if w in self.dictionary:
+                lines.append(f"  review: let go of: {w} is maybe {self.wonders[w]['text']}"
+                             f" ({w} is known now)")
+                del self.wonders[w]
+            elif w not in self.margin:
+                del self.wonders[w]
+        for x in list(self.held_loc):
+            here = [c for c in self.held_loc[x]["cands"]
+                    if [x, c[0], c[1]] in self.relations]
+            if len(here) < 2:
+                del self.held_loc[x]
+                lines.append(f"  review: let go of: the {x} in two places (only one is left)")
+        return lines
+
+    # ----- facts of the room fade too: told, used, or forgotten -------
+    def room_facts(self):
+        """Every fact of the room, as key -> value: relations, properties,
+        counts, and where she is."""
+        facts = {}
+        for a, p, b in self.relations:
+            facts[f"rel|{a}|{p}|{b}"] = "1"
+        for x, kinds in self.props.items():
+            for kind, d in kinds.items():
+                facts[f"prop|{x}|{kind}"] = str(d.get("value")) + str(d.get("cands"))
+        for thing, d in self.counts.items():
+            for where, n in d.items():
+                facts[f"count|{thing}|{where}"] = str(n)
+        if self.here:
+            facts["here"] = self.here
+        return facts
+
+    def renew_facts(self, text):
+        """A fact told, changed, or mentioned today is fresh today."""
+        words = set(re.findall(r"[a-z]+", text.lower()))
+        words |= {self.thing_word(w) for w in words}
+        facts = self.room_facts()
+        for key, val in facts.items():
+            kind, *parts = key.split("|")
+            asked = text.strip().endswith("?")
+            mentioned = (kind == "rel" and ((parts[0] in words and parts[2] in words)
+                                            or (asked and (parts[0] in words or parts[2] in words)))) \
+                or (kind in ("prop", "count") and parts[0] in words) \
+                or (kind == "here" and val in words)
+            t = self.told.get(key)
+            if t is None or t[1] != val or mentioned:
+                self.told[key] = [self.day, val]
+        for key in [k for k in self.told if k not in facts]:
+            del self.told[key]
+
+    def age(self, key):
+        t = self.told.get(key)
+        return self.day - t[0] if t else 0
+
+    def stale(self, key):
+        n = self.age(key)
+        return f" (I was told {n} days ago)" if n >= UNSURE_DAYS else ""
+
+    def forget_old_facts(self):
+        """A fact nobody mentioned for FORGET_DAYS leaves the room. Fading is
+        not deleting a word: the word stays, the where and what it was does not."""
+        gone = []
+        for key, (day, _) in list(self.told.items()):
+            if self.day - day < FORGET_DAYS:
+                continue
+            kind, *parts = key.split("|")
+            if kind == "rel":
+                self.relations = [r for r in self.relations if r != parts]
+                gone.append(f"{parts[0]} {parts[1]} {parts[2]}")
+            elif kind == "prop":
+                self.props.get(parts[0], {}).pop(parts[1], None)
+                gone.append(f"{parts[0]} {parts[1]}")
+            elif kind == "count":
+                self.counts.get(parts[0], {}).pop(parts[1], None)
+                gone.append(f"how many {parts[0]} on {parts[1]}")
+            elif kind == "here":
+                self.here = None
+                gone.append("where we are")
+            del self.told[key]
+        return gone
+
     # ----- place names and what is inside what ------------------------
     NAME_PATTERNS = (r"\b([A-Z][a-z]+) is (?:in|at|near|inside) (?:the )?([A-Z][a-z]+)",
                      r"\b(?:in|at|to|from|near|inside) (?:the )?([A-Z][a-z]+)",
@@ -1217,6 +1535,28 @@ class Foliage:
                     if w not in self.placenames:
                         self.placenames.append(w)
                     self.name_seen[w] = self.name_seen.get(w, 0) + 1
+
+    def mark_names(self, text):
+        """A capital word inside a sentence is a name (Annabel, Neil): she does
+        not ask what it is. A capital word that starts a sentence and has a
+        verb after it is a name too ("Neil went home"), unless "X is a ...",
+        which teaches a word."""
+        toks = re.findall(r"[A-Za-z]+|[.!?]", text)
+        start = True
+        for i, t in enumerate(toks):
+            if t in ".!?":
+                start = True
+                continue
+            low = t.lower()
+            nxt = toks[i + 1].lower() if i + 1 < len(toks) else ""
+            if t[0].isupper() and low not in BASIC and low not in self.names \
+                    and low not in self.persons and low not in self.placenames and low != "folly":
+                if not start:
+                    self.names.append(low)
+                elif nxt not in ("is", "are", "was", "were", "", "a", "an") \
+                        and (nxt in BASIC or self.stem(nxt) in BASIC):
+                    self.names.append(low)
+            start = False
 
     def up_chain(self, name):
         """kashiwa in chiba in japan: follow "in" upward."""
@@ -1481,6 +1821,7 @@ class Foliage:
         new = [x, prep, dest]
         old = [r for r in self.relations if r[0] == x and r != new]
         self.relations = [r for r in self.relations if r[0] != x]
+        self.held_loc.pop(x, None)
         self.relations.append(new)
         self.things.add(x)
         self.place_relation(x, prep, dest)
@@ -1609,7 +1950,7 @@ class Foliage:
             thing, where = self.thing_word(m.group(1)), self.place_word(m.group(2)) if m.group(2) else None
             d = self.counts.get(thing, {})
             if where:
-                out.append(f"  {num_say(d[where])}" if where in d
+                out.append(f"  {num_say(d[where])}" + self.stale(f"count|{thing}|{where}") if where in d
                            else f"  I do not know how many {thing} are on the {where}")
             elif d:
                 out.append(f"  {num_say(sum(d.values()))} (" +
@@ -1739,7 +2080,9 @@ class Foliage:
 
     def read_line(self, name, text, out):
         out.append(f"{name}: {text}")
+        text = same_words(expand_short(text))
         self.register_names(text)
+        self.mark_names(text)
         text = self.name_instances(text)
         text = self.resolve_refs(text, out)
         if name != "Folly" and name not in self.known and name not in self.place:
@@ -1768,12 +2111,14 @@ class Foliage:
             self.things.add(x)
             if y != "Folly":
                 self.things.add(y)
-            if [x, prep, y] not in self.relations:
+            if [x, prep, y] not in self.relations or (x in self.held_loc and self.held_loc[x]["asked"]):
                 chain = self.derive(x, prep, y) if len(self.derive_ok(x, prep, y)) else None
                 if chain and len(chain) > 2:
                     out.append(f"  I know it: {x} {prep} " + f" {prep} ".join(chain[1:]))
-                if not (chain and len(chain) > 2):   # already implied: no new edge
+                if not (chain and len(chain) > 2) and [x, prep, y] not in self.relations:   # already implied: no new edge
                     self.relations.append([x, prep, y])
+                if not (chain and len(chain) > 2):
+                    self.check_held(x, prep, y, text, out)
             if [x, prep, y] in self._own_new and [x, prep, y] not in self.own:
                 self.own.append([x, prep, y])
             if [x, prep, y] in self._poss_new and [x, prep, y] not in self.poss:
@@ -1798,6 +2143,7 @@ class Foliage:
             if seen is not None:
                 normal = True
                 unknown += [w for w in seen if w not in unknown]
+        self.renew_facts(text)
         if not normal:
             return
         # Feeling and first time are about the whole line.
@@ -1822,7 +2168,8 @@ class Foliage:
             if w in BASIC:
                 continue
             st = self.stem(w)
-            if st in self.persons or st in self.instances or st in self.placenames:
+            if st in self.persons or st in self.instances or st in self.placenames \
+                    or st in self.names:
                 continue
             if st not in BASIC and st not in unknown:
                 unknown.append(st)
@@ -1830,6 +2177,29 @@ class Foliage:
         if self.read_place_sentence(text, out):
             return None
         if self.read_facing(text, out) or self.ask_view(text, out):
+            return None
+        if re.match(r"^What are you (?:pondering|thinking about)\?$", text):
+            items = self.pondering()
+            out.append("  " + "; ".join(items) if items else "  Nothing. I am not holding anything")
+            return None
+        if re.match(r"^(?:Review|Let us review)\.?$", text):
+            lines = self.review()
+            out += lines or ["  review: nothing to let go"]
+            return None
+        m = re.match(r"^I wonder (where|why|how many|what) (.+?)\.?$", text)
+        if m:
+            q = {"where": "Where is {}?", "why": "Why {}?", "how many": "How many {}?",
+                 "what": "What {}?"}[m.group(1)]
+            rest = re.sub(r" is$", "", m.group(2)) if m.group(1) == "where" else m.group(2)
+            out.append(f"  wonder: {m.group(1)} {m.group(2)}")
+            return self.read_sentence(q.format(rest), out) if m.group(1) != "where" or rest else None
+        m = re.match(r"^Is (?:the |a |an )?([a-z]+) (on|in|under|at) (?:the |a |an )?([a-z]+) or "
+                     r"(on|in|under|at) (?:the |a |an )?([a-z]+)\?$", text)
+        if m:
+            x = self.stem(m.group(1))
+            if x in self.held_loc:
+                self.held_loc[x]["asked"] = True
+            out.append(f"  ask the {x}: {m.group(2)} the {m.group(3)} or {m.group(4)} the {m.group(5)}")
             return None
         if self.ask_count(text, out) or self.ask_rules(text, out):
             return None
@@ -1853,7 +2223,7 @@ class Foliage:
                 return None
             d = self.props.get(x, {}).get(kind)
             if d and d["value"]:
-                out.append(f"  {x} is {d['value']}")
+                out.append(f"  {x} is {d['value']}" + self.stale(f"prop|{x}|{kind}"))
             elif d:
                 out.append(f"  I do not know yet: " + " or ".join(d["cands"]))
             else:
@@ -2032,12 +2402,16 @@ class Foliage:
 
         # Good night. -> sleep
         if re.match(r"Good night", text):
+            for l in self.review():
+                out.append(l)
             faded, slipped = self.sleep(1)
             out.append("  sleep")
             for w in faded:
                 out.append(f"  {w} faded out of my head. Ask me and it comes back.")
             for w in slipped:
                 out.append(f"  {w} slipped out of the margin. Nobody came back to it.")
+            for f in self.forgot:
+                out.append(f"  forgot: {f}. Nobody said it for {FORGET_DAYS} days.")
             return None
 
         # A normal sentence: see the unknown words
@@ -2048,6 +2422,7 @@ class Foliage:
             else:
                 out.append(f"  see {w}: I do not know it yet ({self.margin[w]})")
         self.scene.append(text)
+        self.wonder_about(text, unknown, out)
         self.order_in(text, out)
         self.cause_in(text, out)
         for w in unknown:
@@ -2315,31 +2690,60 @@ class Foliage:
             self.read_line(m.group(1), m.group(2), out)
             for i in range(n + 1, len(out)):      # after the echo of the line
                 out[i] = self.pretty(out[i])
+        # She has a speaking budget: one question per break. The rest wait,
+        # and nothing is marked as asked until it is really said.
+        asks = []
         for w in self.ask():
-            out.append(f"Folly: What is {w}?")
+            asks.append(lambda w=w: f"What is {w}?" + (
+                f" Maybe {self.wonders[w]['text']}." if w in self.wonders else ""))
         for w, d in self.mismatch.items():
             if not d["asked"]:
-                d["asked"] = True
-                out.append("Folly: " + self.question_for(w, d["cands"]))
+                def q(w=w, d=d):
+                    d["asked"] = True
+                    return self.question_for(w, d["cands"])
+                asks.append(q)
         for x, kinds in self.props.items():
             for kind, d in kinds.items():
                 if len(d["cands"]) > 1 and not d["asked"]:
-                    d["asked"] = True
-                    out.append("Folly: " + self.prop_question(x, kind, d["cands"]))
+                    def q(x=x, kind=kind, d=d):
+                        d["asked"] = True
+                        return self.prop_question(x, kind, d["cands"])
+                    asks.append(q)
+        for x, h in self.held_loc.items():
+            if not h["asked"]:
+                def q(x=x, h=h):
+                    h["asked"] = True
+                    return f"Is the {x} " + " or ".join(f"{p} the {b}" for p, b in h["cands"]) + "?"
+                asks.append(q)
         for kind, w in sorted(self.frame_guess.items(), key=lambda kv: -kv[1]):
             if w >= GUESS_ASK and kind not in self.frame_asked and not self.frame_kind:
-                self.frame_asked.append(kind)
-                out.append(f"Folly: Is this a {kind}?")
-        self.end_waits(out)
+                def q(kind=kind):
+                    self.frame_asked.append(kind)
+                    return f"Is this a {kind}?"
+                asks.append(q)
+        for p_ in sorted({w[2] for w in self.facing_wait}):
+            def q(p_=p_):
+                return (f"Where is {p_}?" if p_ in self.heading and not self.is_known(p_)
+                        else f"Which way does {p_} face?")
+            asks.append(q)
         if not self.here:
             for n, c in sorted(self.name_seen.items(), key=lambda kv: -kv[1]):
                 if c >= 2 and n not in self.here_asked and n in self.placenames:
-                    self.here_asked.append(n)
-                    out.append(f"Folly: Is this {n.capitalize()}?")
+                    def q(n=n):
+                        self.here_asked.append(n)
+                        return f"Is this {n.capitalize()}?"
+                    asks.append(q)
                     break
         for t in self.unplaced():
-            self.where_asked.append(t)
-            out.append(f"Folly: Where is the {t}?")
+            def q(t=t):
+                self.where_asked.append(t)
+                return f"Where is the {t}?"
+            asks.append(q)
+        for q in asks[:ASK_BUDGET]:
+            out.append("Folly: " + q())
+        if len(asks) > ASK_BUDGET:
+            n = len(asks) - ASK_BUDGET
+            out.append(f"  ({n} more question{'s wait' if n > 1 else ' waits'} for the next break)")
         out.append("In my head:")
         head = self.in_head()
         if head:
@@ -2404,6 +2808,35 @@ def main(argv):
     if argv[1] == "--verify":
         return verify()
     path = argv[1]
+    if path == "--train":                 # read texts; keep only counts
+        files = [a for a in argv[2:] if not a.startswith("--") and a != (argv[argv.index("--state") + 1] if "--state" in argv else None)]
+        f = Foliage(argv[argv.index("--state") + 1] if "--state" in argv else None)
+        for fn in files:
+            with open(fn, encoding="utf-8") as fh:
+                n, k, u = f.train(fh.read())
+            print(f"read a text: {n} sentences, {k} known words, {u} not known")
+        print("Often seen, not known (maybe basic words):")
+        print("\n".join(f.candidates()) or "  none yet")
+        f.save()
+        return 0
+    if path == "--chew":                  # a raw page in, its meaning out
+        with open(argv[2], encoding="utf-8") as fh:
+            raw = fh.read()
+        f = Foliage(argv[argv.index("--state") + 1] if "--state" in argv else None)
+        r = f.chew(raw)
+        print(f"page: {r['sentences']} sentences, {r['words']} words")
+        print("kept: " + ", ".join(f"{v} {k}" for k, v in r["kept"].items() if v > 0))
+        print(f"not understood, left in the margin: {r['margin']} words")
+        if f.relations:
+            print("places and relations:")
+            for a, p_, b in f.relations[:20]:
+                print(f"  {a} {p_} {b}")
+        if f.minds:
+            print("who thinks what: " + str(len(f.minds)))
+        if f.causes:
+            print("reasons: " + str(len(f.causes)))
+        f.save()
+        return 0
     if path == "--from-mermaid":          # a diagram in, the room out
         f = Foliage(None)
         with open(argv[2], encoding="utf-8") as fh:

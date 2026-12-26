@@ -1,5 +1,75 @@
 # Log
 
+- 2026-12-20 v3.2 Training, first reading. Reported by example (--verify,
+  thirty-four examples same). I tried --train on summaries of children's
+  news (US: DOGO News, Europe: ESA Kids, UK: Newsround page). The fetch tool
+  only gives summaries, not the article text, and nothing of it is in the
+  repository. Result: about half the words were not known, and some were
+  forms, not words. Fixed: became/grown/children/men/women/began/built/...
+  (about 60 irregular forms) now point to their base word. Added basic
+  words: become grow beat begin build buy choose draw drive fall feel fly
+  find forget hear hold keep leave lead pay sit sell send speak stand teach
+  tell understand wake wear break swim sing, final popular especially nearly
+  version date site content.
+
+- 2026-12-20 v3.1 Position (batch E): chew a raw page. Reported by example
+  (--verify, thirty-four examples still say what their .out says).
+  - `python3 lang/foliage.py --chew page.html` strips tags, scripts and
+    menus, reads the sentences, and says what stayed. On a small own-written
+    page (7 sentences, 48 words): 1 thing, 3 relations (cup on table, table
+    in kitchen, vermicelli on shelf), 1 who-thinks-what, 2 reasons, order of
+    events; "vermicelli" stayed in the margin, not guessed.
+
+- 2026-12-20 v3.0 Training, first step (batch D). Fillers (C) moved to the end
+  by 作者. Reported by example (--verify, thirty-four examples still say what
+  their .out says). The way in is a command, not a sentence:
+  - `python3 lang/foliage.py --train a.txt b.txt --state st.json` reads long
+    texts. The text is not kept. She keeps only: how often an unknown word
+    came up, in how many readings, and which known words it sat next to.
+    Then she lists "often seen, not known" words (3 or more) as basic-word
+    candidates. Tried on two short own-written texts: telescope (5, in 2
+    readings), planet (4), scientists (3). Names in the middle of a sentence
+    are not counted.
+  Not done: reading the real children's news sites (this session cannot
+  open them: they are not on the fetch allowlist). Give texts, or links
+  from a search, and run --train on them outside the repository.
+
+- 2026-12-20 v2.9 Inward verbs: wonder, ponder, review (batch B). Reported by
+  example (--verify, thirty-four examples say what their .out says).
+  Can be read now:
+  - "I play with the zorb." / "I eat the wug." an unknown word after a known
+    verb: "wonder: zorb is maybe something you play with". Only in her
+    head; the margin question gets "Maybe ..." added                      inward.fol
+  - "I wonder where the cup is." is asked inside and answered from what
+    she knows                                                              inward.fol
+  - "The cup is on the table." then "The cup is in the box.": she does not
+    choose. "ponder: ... I keep both", then asks "Is the cup on the table
+    or in the box?"; the repeated answer settles it                        inward.fol
+  - "What are you pondering?" lists what she holds                         inward.fol
+  - "Zorb is a toy." then "Good night.": review lets go of the old guess   inward.fol
+  - Counts ("Two cups are on the shelf.") are not one thing in two places  number.fol, room_fade.fol
+
+- 2026-12-19 v2.8 Holes from the trial reading, closed (batch A). Reported by
+  example (--verify, thirty-three examples say what their .out says).
+  Can be read now:
+  - "Annabel said hello. I met Neil on Wednesday." names and days are not
+    asked about                                                           holes.fol
+  - "My mum can't come. She isn't well. It's Christmas." can't = can not,
+    isn't = is not, It's = It is; mum = mom                              holes.fol
+  - everyone, something, fun, nice, great, money, history, life, way, machine
+    are known words                                                       holes.fol
+  - Questions: one per break; the rest wait ("2 more questions wait for the
+    next break"); a question is marked as asked only when she really
+    asks. where/guess/number/rule/mind/refer/cond .out changed for this.
+
+- 2026-12-19 v2.7 The room fades too. Reported by example (--verify, thirty-two
+  examples say what their .out says). Can be read now:
+  - A fact of the room (where a thing is, what it is like, how many, where
+    we are) nobody mentions for 3 nights: she answers "(I was told 3 days
+    ago)"                                                                 room_fade.fol
+  - Asked about or said again: fresh again. Not mentioned for 8 nights:
+    gone ("forgot: where we are") but the word stays                      room_fade.fol
+
 - 2026-12-19 v2.5 A mind inside a mind, and v2.6 place names. Reported by
   example (--verify, thirty-one examples say what their .out says).
   Can be read now:

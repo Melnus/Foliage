@@ -1,4 +1,4 @@
-# Foliage v2.6
+# Foliage v3.2
 
 Write sentences. The machine reads them.
 
@@ -18,7 +18,15 @@ With `--state`, the dictionary, the margin, and the scenes stay after a restart.
 
 ```
 python3 foliage.py --verify
+python3 foliage.py --train text1.txt text2.txt --state state.json
 ```
+
+`--train` reads long texts for growth. The text is not kept; only counts of
+unknown words (basic-word candidates).
+
+`python3 foliage.py --chew page.html` chews a raw page: it says what stays
+(things, places, relations, who thinks what, reasons, order) and what is left
+in the margin.
 
 Every example in `examples/` has a `.out` file: what it should say.
 `--verify` compares them. The Rust runtime must say the same.
@@ -124,3 +132,7 @@ Foliage (meaning) -> Python (runtime now) -> Rust (runtime later)
   idea of John, kept apart from what John thinks.
 - places: "Kashiwa is in Chiba." "This is Kashiwa." "Where are we?" "Are
   we in Japan?" A name that keeps coming up: "Is this Kashiwa?"
+- the room fades: a fact (where, what it is like, how many) nobody
+  mentions fades, "I was told 3 days ago", and then leaves. Asking renews.
+- reading holes: names are not asked about; can't / isn't / It's are read as
+  can not / is not / It is; mum is mom. She asks one question per break.

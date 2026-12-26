@@ -42,3 +42,38 @@ Next, one at a time:
   Sleep fades lines. Recall lights up neighbours.
 - v0.4 Space: words get a place, linked words sit near,
   Folly at the middle, margin at the edge. --space
+
+## Next batch (told after v2.6). One at a time, in order, by example and .out.
+
+A. (done v2.8) Holes found in a trial reading (first, before training):
+   - A name is not a word to ask about (Annabel, Neil).
+   - Short forms: can't, don't, it's, I'm (the t, s, m must not go to the margin).
+   - mum (UK) and mom (US) are one word. Days and holidays: Wednesday, Christmas.
+   - Basic words missing: something everyone money nice fun great history life way machine.
+   - Questions come six at a time. She needs a speaking budget: one question
+     per break, the rest wait.
+B. (done v2.9) Inward verbs (what she does inside, before she says anything):
+   - wonder: ask a question inside. For an omitted, ironic, or split sentence,
+     put "maybe this?" as a hypothesis in her head.
+   - ponder: keep two things side by side and hold. When hypotheses or memories
+     disagree she does not overwrite; she stays "thinking".
+   - review: look back later. After a new definition or a correction, before
+     sleep, look at old hypotheses and let go of the ones not needed.
+C. (LAST, moved to the end by 作者 on 2026-12-20: do D and E first) Fillers (later in order): um, uh, well, like, you know. She does not ask about
+   them when reading. When speaking they are a place to hesitate. Written
+   markers are on the same shelf: Well, So, Now, Then, Actually, Basically,
+   In fact, Of course, By the way, Anyway, Hmm. (By the way already works.)
+D. (first step done v3.0: --train counts) Training: grow by reading (goal: university-level reading).
+   - After the above, read children's English news sites, several, split by
+     region: US (TIME for Kids, DOGO News), UK (BBC Newsround, First News),
+     Europe (RTE News2Day, Space Scoop, ESA Kids).
+   - A word that is often seen and not known is a candidate for a basic word.
+     A scene sticks to a word. The articles are not put in this repository;
+     she only counts and remembers.
+   - Steps: children's news -> textbooks, picture books, introductions ->
+     lecture notes, paper summaries.
+E. (first step done v3.1: --chew) Position. Folly can chew a raw crawled page before it is packed into an AI.
+   What stays: things, places, relations, who thinks what, reasons, order.
+   Unknown words go to the margin, contradictions stay as candidates, what is
+   not used is forgotten in sleep. It is compression of meaning, not tokens:
+   what was not understood stays as a margin.

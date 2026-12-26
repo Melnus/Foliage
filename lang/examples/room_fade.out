@@ -1,0 +1,45 @@
+Hi Folly.
+  scene start
+John: The cup is on the table. The cup is red.
+  the cup is red
+John: Two cups are on the shelf.
+  count: cup on shelf = two
+John: This is Kashiwa.
+  here: this is kashiwa
+Later.
+  scene end. I keep the scene, not only the end.
+Folly: Good night.
+  sleep
+Folly: Good night.
+  sleep
+Folly: Good night.
+  sleep
+Folly: Where is the cup?
+  cup on table (I was told 3 days ago); cup on shelf (I was told 3 days ago)
+Folly: How many cups are on the shelf?
+  two
+Folly: Good night.
+  sleep
+Folly: Good night.
+  sleep
+Folly: Good night.
+  sleep
+Folly: Good night.
+  sleep
+Folly: Good night.
+  sleep
+  forgot: where we are. Nobody said it for 8 days.
+Folly: Good night.
+  sleep
+Folly: Where is the cup?
+  cup on table (I was told 6 days ago); cup on shelf (I was told 6 days ago)
+Folly: What color is the cup?
+  cup is red
+Folly: How many cups are on the shelf?
+  two
+Folly: Where are we?
+  I do not know where we are
+In my head:
+  nothing yet
+Scenes:
+  day 1 feeling none 0.19 lines 0.00

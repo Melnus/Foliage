@@ -1,5 +1,10 @@
 # Decisions
 
+- 2026-12-20 wonder is a guess inside her head (lang/frames.txt: verb ->
+  kind). It is never written into the dictionary; review lets it go.
+  ponder holds two places for one thing; asking and the same answer twice
+  settles it. Counts are not ponder.
+
 - 2026-12-18 Core: behave at about a seven-year-old level of cognition,
   look at allowed history and sites in idle time, ask "what is this?"
   at break time, learn by itself. The dictionary can truly forget.
@@ -114,3 +119,12 @@
   says if they differ. A name used as a place (in/at/to Name, This is
   Name) is a place name, not a word to ask about. Where she is is told or
   asked, never assumed; nesting is "in", and it composes.
+- 2026-12-19 Every fact of the room carries the day it was last said,
+  changed or asked about. 3 nights: she says how long ago. 8 nights:
+  it leaves. Words, persons and place names stay (they are the language,
+  not the scene). Numbers are placeholders.
+- 2026-12-19 She speaks one question per break (ASK_BUDGET = 1, a
+  placeholder). The others wait, and are not marked asked. A capital word
+  inside a sentence, or one that starts a sentence and has a verb after it,
+  is a name; "X is a ..." still teaches a word. Spelling of a region
+  (mum/mom, colour/color) is the section "same as" in words.txt.
