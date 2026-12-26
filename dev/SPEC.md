@@ -97,3 +97,8 @@ the same thing for everyone. Foliage has a subject: Folly.
 I, you, here, now, that, near, far only mean something from
 where she stands. Two Follies who lived different scenes
 do not have the same dictionary. That is not a bug.
+
+Coordinates are the cognitive space, not a picture of it. A place is
+kept: near means in Folly's scene, used, learned, recalled, or kept
+by feeling; far means faded in sleep. Margin waits at the edge.
+Air words have no place. Sensors will put things in this same room.

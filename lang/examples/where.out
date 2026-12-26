@@ -1,0 +1,25 @@
+Hi Folly.
+  scene start
+John: The cup is on the table. The table is in the kitchen.
+  see cup: I do not know it yet (1)
+  see kitchen: I do not know it yet (1)
+John: The cat is by the door.
+Folly: Is this a house?
+  ask this: is it a house
+John: This is a house.
+  here: this is a house. I can expect: kitchen, bedroom, bath, door, window, table, chair, bed, stairs, sofa
+Later.
+  scene end. I keep the scene, not only the end.
+Folly: Where is the kitchen?
+Folly: Where is the door?
+In my head:
+  nothing yet
+Links:
+  cup - table 0.3
+  kitchen - table 0.3
+  cat - door 0.3
+In the margin:
+  cup (1)
+  kitchen (1)
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

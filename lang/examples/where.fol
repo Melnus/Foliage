@@ -1,0 +1,10 @@
+# Like a person, Folly guesses where she is from what is said.
+# A kitchen and a table: probably a house. She guesses, then asks.
+# A thing put somewhere by another thing, but never placed: Where is it?
+# Told "This is a house.", she can expect a door and a window.
+Hi Folly.
+John: The cup is on the table. The table is in the kitchen.
+John: The cat is by the door.
+Folly: Is this a house?
+John: This is a house.
+Later.

@@ -1,0 +1,13 @@
+# Before and after. Order is only what was said, not what she guesses.
+# "Then" and "after" and "before" are kept. They compose: A, then B, then C.
+# yesterday / today / tomorrow put an event on a day.
+Hi Folly.
+John: I wake up. Then I eat lunch.
+John: After I eat lunch, I go to school.
+John: I play shogi before I go home.
+Folly: Which was first, I wake up or I go to school?
+Folly: Which was first, I play shogi or I wake up?
+John: It rained yesterday.
+Folly: What happened yesterday?
+Folly: What happened after I wake up?
+Later.

@@ -1,4 +1,4 @@
-# Foliage v0.6
+# Foliage v1.8
 
 Write sentences. The machine reads them.
 
@@ -81,3 +81,27 @@ Keep the end of the story. Let the small things fade.
 - Rust runtime
 
 Foliage (meaning) -> Python (runtime now) -> Rust (runtime later)
+
+## The room
+- Folly is the origin. A preposition places a thing from its anchor:
+  on / under / in front of / behind / left of / right of / near / in.
+  "me" is the one who speaks, "you" is Folly. "there" is far, "here" near.
+- `--space` prints places. `--room` prints the room as Mermaid.
+- `--from-mermaid file.mmd` reads a diagram (`A -->|on| B`) into places.
+- where: from the words said, Folly weighs what kind of place this is
+  (lang/places.txt) and asks "Is this a house?". Told, she expects the
+  rest of it. A thing she cannot place she asks about: "Where is the desk?"
+- chain: "The cup is in the box. The box is in the room." Folly can say
+  "Is the cup in the room?" -> yes. near does not compose (relations.txt).
+  A direction not told is shown as "?".
+- properties: "The cup is red." "the big cup". One value per kind (color,
+  size, shape); a second value is asked. "What color is the cup?"
+- time: "Then", "after", "before" keep order, and order composes.
+  "Which was first, A or B?" "What happened yesterday?" Told order
+  without words is only a maybe.
+- why: "A because B", "B, so A" keep a reason. "Why do I take a bike?"
+  answers from what was told, and follows the chain. No reason told: she
+  says she does not know.
+- minds: "Mary wants / thinks / knows / said ..." is hers, not a fact of
+  the room. "What does Mary want?" "Where does Mary think the cup is?"
+  She does not suppose Mary knows what she knows.

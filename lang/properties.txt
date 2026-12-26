@@ -1,0 +1,6 @@
+# What a thing can be like. One kind of property, and the words for it.
+# A thing has one value for each kind at a time (a cup is red or blue,
+# not both). Two values are two hypotheses; Folly asks which.
+color: red blue green yellow white black brown pink orange purple gray
+size: big small large little long short tall
+shape: round square flat

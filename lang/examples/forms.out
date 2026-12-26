@@ -1,0 +1,19 @@
+Hi Folly.
+  scene start
+John: It rained and I saw a heron.
+  see heron: I do not know it yet (1)
+John: She gave me a gift. We met in the park.
+  see gift: I do not know it yet (1)
+  see park: I do not know it yet (1)
+John: The rain stopped. Herons are here.
+  see heron: I do not know it yet (2)
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  nothing yet
+In the margin:
+  heron (2)
+  gift (1)
+  park (1)
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

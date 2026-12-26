@@ -3,7 +3,6 @@
 # A word not here is not an error. It goes to the margin, and Folly asks.
 
 # people
-i you he she we they me him her us them
 man woman boy girl child friend mother father sister brother
 teacher name people
 
@@ -13,6 +12,7 @@ can could will would may must shall should
 
 # small words
 the a an and or but if because so than then
+i you he she we they me him her us them
 in on at to from with by for of about over under
 not no yes very too also just only more most
 this that these those it its my your his our their
@@ -25,7 +25,7 @@ time year week hour always often sometimes never again
 
 # go and move
 go goes went come came walk run sit stand sleep wake
-live stay leave arrive back home school room way
+live stay leave arrive back way
 see look hear say said tell ask answer speak read write
 know think want like love give take make get put keep
 play work help eat drink buy open close start stop
@@ -33,6 +33,7 @@ win lose meet wait bring carry show teach learn remember forget
 
 # things
 thing book food water money phone mail bike game club
+school room home
 house door table chair bag paper word story song picture
 cat dog tree flower rain sun wind sea town shop
 
@@ -47,3 +48,6 @@ same other right wrong true sure ready
 
 # more small words
 after before tomorrow yesterday today
+
+# place
+here there front behind above below left right next beside far near up down side middle

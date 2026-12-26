@@ -1,0 +1,6 @@
+# Kinds of places and what people expect to find in them.
+# Folly guesses where she is from the words in the talk. A guess is a
+# weighted hypothesis. She asks, and does not decide.
+house: kitchen bedroom bath door window table chair bed stairs sofa
+school: classroom desk blackboard teacher bell
+town: shop station road park bridge

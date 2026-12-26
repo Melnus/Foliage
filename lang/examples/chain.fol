@@ -1,0 +1,12 @@
+# Relations compose. The cup is in the box, the box is in the room:
+# the cup is in the room. Folly can say so, and says "I know it".
+# near does not compose. And she does not invent which way a thing is:
+# a place from Folly is known only when it is told (here, there, behind you).
+Hi Folly.
+John: The cup is in the box. The box is in the room.
+Folly: Is the cup in the room?
+John: The cup is in the room.
+John: The cat is near the box. The dog is near the cat.
+Folly: Is the dog near the box?
+John: The box is in front of you.
+Later.

@@ -1,0 +1,19 @@
+Hi Folly.
+  scene start
+John: The cup is on the table. The cat is under the table.
+  see cup: I do not know it yet (1)
+John: The lamp is in front of me. The bag is behind you.
+  see lamp: I do not know it yet (1)
+John: The tree is there.
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  nothing yet
+Links:
+  cup - table 0.3
+  cat - table 0.3
+In the margin:
+  cup (1)
+  lamp (1)
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

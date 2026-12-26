@@ -1,0 +1,20 @@
+Hi Folly.
+  scene start
+John: Shogi is a game.
+  learn shogi game (I can read 0 old lines now)
+John: Shogi is a board game.
+  learn shogi board game (I can read 0 old lines now, more exact than: game)
+John: Shogi is not a video game.
+  not so: shogi is not a video game
+John: Chess is a board game of two people from Japan.
+  learn chess board game of two people (I can read 0 old lines now)
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  chess board game of two people weight 1.00
+  shogi board game weight 1.00
+Links:
+  game - shogi 0.6
+  chess - game 0.3
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

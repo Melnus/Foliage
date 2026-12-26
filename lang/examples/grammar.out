@@ -1,0 +1,19 @@
+Hi Folly.
+  scene start
+John: The flowers are on the table. The book is in the bag.
+John: It rains today. Yesterday it rained.
+John: I go to the internationalization conference.
+  see internationalization: I do not know it yet (1)
+  see conference: I do not know it yet (1)
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  nothing yet
+Links:
+  bag - book 0.3
+  conference - internationalization 0.3
+In the margin:
+  internationalization (1)
+  conference (1)
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

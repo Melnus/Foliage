@@ -51,3 +51,34 @@
   asks. A "not" answer unlearns the word (back to the margin) and keeps
   what it is not. About an unknown word, the denial waits in "denied" and
   a later clashing teaching goes through the same question.
+- 2026-12-19 Space is the cognitive space, not meaning vectors. A
+  preposition is a direction from its anchor (x right, y front, z up).
+  Folly is the origin. I/me is the speaker, you is Folly. A diagram
+  (Mermaid) and a sentence say the same thing: both go through
+  place_relation. Exact numbers are placeholders; the relations are kept.
+- 2026-12-19 Where am I is a hypothesis with a weight, like any other.
+  Words expected in a kind of place (lang/places.txt) add to a guess; a
+  strong guess is asked, never decided; a guess left alone fades in sleep.
+  Told "This is a house." she expects the rest of a house and draws it
+  dashed. An anchor she cannot place is asked about, not invented.
+- 2026-12-19 A place is known only if told from Folly (here, there, behind
+  you, in front of you) or from something known. Else --space prints "?"
+  and how far, not a direction. A told place makes everything put by it
+  known. Composing relations (in, left of, ...) is a table, relations.txt.
+- 2026-12-19 A thing has one value for each kind of property (color,
+  size, shape). A second value is a second hypothesis, asked like a
+  mismatch. Properties belong to the word "cup", not to one cup: two
+  cups are not told apart yet.
+- 2026-12-19 Order is what was said (then, after, before), kept as events
+  and composed. Told order without words is only "maybe". A day word puts
+  an event on a day; days come before words. An event is a clause as
+  said, not parsed; "after school" is not an event (one word).
+- 2026-12-19 A reason is told, never guessed. "A because B" and "B so A"
+  are the same edge: B is why A. Edges compose (the reason of the reason),
+  as far as three steps. A clause matches a question if the question's
+  words are all in it (forms by stem). When no reason is told Folly says
+  so; she does not make one up.
+- 2026-12-19 What a person wants, thinks, knows or said is kept under
+  her name, apart from the room's facts. A sentence about a mind never
+  places or colors a thing. Folly does not suppose another mind knows what
+  she knows. I is who speaks, you is Folly, he/she is the last person named.

@@ -23,7 +23,6 @@ Links:
   school - shogi 0.3
   club - room 0.3
   room - shogi 0.3
-  shogi - win 0.3
   game - shogi 0.3
 Scenes:
   day 1 feeling none 0.50 lines 1.00

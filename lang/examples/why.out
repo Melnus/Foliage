@@ -1,0 +1,32 @@
+Hi Folly.
+  scene start
+John: I do not go to school today because I am sick.
+  see sick: I do not know it yet (1)
+  not: "I do not go to school today" is not so
+  because: "I am sick" is why "I do not go to school today"
+John: I am sick because I did not sleep.
+  see sick: I do not know it yet (2)
+  because: "I did not sleep" is why "I am sick"
+John: I did not sleep, so I am sick.
+  see sick: I do not know it yet (3)
+  not: "I did not sleep, so I am sick" is not so
+John: It rains, so I take a bike.
+Folly: Why do I not go to school today?
+  because i am sick (i did not sleep)
+Folly: Why do I take a bike?
+  because it rains
+Folly: Why am I tired?
+  I do not know the reason: am I tired
+Folly: What happened because I did not sleep?
+  so i am sick (i do not go to school)
+Later.
+  scene end. I keep the scene, not only the end.
+Folly: What is sick?
+In my head:
+  nothing yet
+Links:
+  school - sick 0.3
+In the margin:
+  sick (3)
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

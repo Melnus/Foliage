@@ -14,6 +14,20 @@
   A mismatch is kept as candidates; Folly asks; the answer settles it.
   Expected output on each example (.out). python3 lang/foliage.py --verify
 
+- v0.7 Coordinates are the cognitive space: kept places, near and
+  far from Folly, people in the room, air with no place.
+
+Order of growth (follows how a child's mind grows; one form at a time):
+1. (done v1.5) Things have properties: color, size, shape ("The cup is red.")
+2. (done v1.6) Before and after: order of scenes, yesterday / tomorrow, "then"
+3. (done v1.7) Why: because / so as a chain, not only a note (cause and effect)
+4. (done v1.8) Other minds: John wants, John said, John does not know. Not the same as Folly
+5. Seeing from another's place: left / right from John, not only from the room
+6. Number: how many things, put / take (quantity = things in a place)
+7. Same after change: it is still the cup after it moves (keeping identity)
+Space so far (in/on/near, composing, here/there, where am I) is the
+earliest layer and is done enough to go on.
+
 Next, one at a time:
 - More sentence forms, by example (see OPEN: word forms like rains / saw).
 - Weight numbers from real conversations:

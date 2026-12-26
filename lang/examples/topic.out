@@ -18,7 +18,7 @@ Hi Folly.
 John: By the way, about shogi.
   recall shogi: game (back in my head)
   from: Shogi is a game.
-  near: club 0.6, school 0.3, room 0.3, win 0.3, game 0.3
+  near: club 0.6, school 0.3, room 0.3, game 0.3
   scene on day 1: no strong feeling
     I said: I go to the shogi club after school.
     want: "I want to win at shogi tomorrow" is a wish, not yet
@@ -30,7 +30,6 @@ In my head:
   shogi game weight 1.00
 Links:
   club - shogi 0.6
-  shogi - win 0.6
   club - school 0.3
   school - shogi 0.3
   club - room 0.3

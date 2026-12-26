@@ -1,0 +1,32 @@
+Hi Folly.
+  scene start
+John: I wake up. Then I eat lunch.
+  see lunch: I do not know it yet (1)
+  order: i wake up before i eat lunch
+John: After I eat lunch, I go to school.
+  see lunch: I do not know it yet (2)
+  order: i eat lunch before i go to school
+John: I play shogi before I go home.
+  see shogi: I do not know it yet (1)
+  order: i play shogi before i go home
+Folly: Which was first, I wake up or I go to school?
+  i wake up was first
+Folly: Which was first, I play shogi or I wake up?
+  maybe i wake up: I was told it first. Nobody said the order
+John: It rained yesterday.
+Folly: What happened yesterday?
+  yesterday: it rained
+Folly: What happened after I wake up?
+  after i wake up: i eat lunch; i go to school
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  nothing yet
+Links:
+  lunch - school 0.3
+  home - shogi 0.3
+In the margin:
+  lunch (2)
+  shogi (1)
+Scenes:
+  day 1 feeling none 0.50 lines 1.00
