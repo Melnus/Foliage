@@ -1,0 +1,32 @@
+Hi Folly.
+  scene start
+John: The cup is red. The ball is on the table.
+  the cup is red
+John: It is 8:30 pm.
+  I am sleepy. It is my time to sleep. Good night.
+  I go to room 1 to sleep.
+  Luna comes. He watches over the room.
+  sleep
+John: The cup is blue. The box is under the shelf.
+Luna: Mew.
+Folly: Where is the box?
+Luna: box under shelf
+John: It is 7:00 am.
+  good morning. I slept.
+  I go to the living room.
+  I had a dream. It was Luna's: he keeps it, I only have the feeling of the box.
+  In the dream the cup was red or blue. I keep what I know: red.
+Folly: What did you dream?
+  Something about box. Luna remembers it, not me.
+Folly: Where is the box?
+  box under shelf
+Folly: What color is the cup?
+  cup is red
+Later.
+  scene end. I keep the scene, not only the end.
+In my head:
+  nothing yet
+Links:
+  ball - table 0.2
+Scenes:
+  day 2 feeling none 0.50 lines 1.00

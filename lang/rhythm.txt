@@ -1,0 +1,6 @@
+# Her own day. Not a setting a person turns: this is how she is.
+# She gets sleepy before bedtime, falls asleep at bedtime, and wakes in the morning.
+bedtime: 20:30
+wake: 6:30
+# how long before bedtime she starts to get sleepy (minutes)
+sleepy: 90

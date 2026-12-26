@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net">
+  <diagram name="ページ-1" id="eFbBJv6QRgK-uwxSNETb">
+    <mxGraphModel dx="1087" dy="2523" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="jBTZzBLEpfpbPoVGrzSh-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#333333;strokeWidth=3;fontSize=14;align=right;" value="outside&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp;&amp;nbsp;" vertex="1">
+          <mxGeometry height="1033" width="1056" x="253" y="-90" as="geometry" />
+        </mxCell>
+        <mxCell id="67M79Sn5E_ZheHboAWoF-55" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#333333;strokeWidth=3;fontSize=14;" value="Room 1" vertex="1">
+          <mxGeometry height="120" width="440" x="419" y="301" as="geometry" />
+        </mxCell>
+        <mxCell id="67M79Sn5E_ZheHboAWoF-56" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#333333;strokeWidth=3;fontSize=14;" value="Room 2" vertex="1">
+          <mxGeometry height="120" width="440" x="419" y="431" as="geometry" />
+        </mxCell>
+        <mxCell id="67M79Sn5E_ZheHboAWoF-57" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#333333;strokeWidth=3;fontSize=14;fontColor=default;" value="kitchen&amp;nbsp;&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="134" width="143" x="862" y="301" as="geometry" />
+        </mxCell>
+        <mxCell id="67M79Sn5E_ZheHboAWoF-45" parent="1" style="shape=mxgraph.basic.polygon;polyCoords=[[1,0],[0,1],[1,1]];polyCurves=[[&quot;Q&quot;,0.14286,0.14286],[],[]];polyline=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#E1D5E7;" value="" vertex="1">
+          <mxGeometry height="53" width="59.83" x="799.17" y="339" as="geometry" />
+        </mxCell>
+        <mxCell id="67M79Sn5E_ZheHboAWoF-77" parent="1" style="shape=mxgraph.basic.polygon;polyCoords=[[1,0],[0,1],[1,1]];polyCurves=[[&quot;Q&quot;,0.14286,0.14286],[],[]];polyline=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#E1D5E7;direction=north;" value="" vertex="1">
+          <mxGeometry height="57" width="59.83" x="799.17" y="461" as="geometry" />
+        </mxCell>
+        <mxCell id="67M79Sn5E_ZheHboAWoF-78" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#333333;strokeWidth=3;fontSize=14;fontColor=default;" value="living&amp;nbsp;" vertex="1">
+          <mxGeometry height="120" width="218" x="862" y="431" as="geometry" />
+        </mxCell>
+        <mxCell id="67M79Sn5E_ZheHboAWoF-59" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;strokeWidth=3;fontSize=14;" value="entrance" vertex="1">
+          <mxGeometry height="120" width="79.3" x="1080" y="431" as="geometry" />
+        </mxCell>
+        <mxCell id="67M79Sn5E_ZheHboAWoF-80" parent="1" style="shape=mxgraph.basic.polygon;polyCoords=[[1,0],[0,1],[1,1]];polyCurves=[[&quot;Q&quot;,0.14286,0.14286],[],[]];polyline=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#E1D5E7;rotation=90;" value="" vertex="1">
+          <mxGeometry height="53.65" width="46.35" x="913.65" y="381" as="geometry" />
+        </mxCell>
+        <mxCell id="67M79Sn5E_ZheHboAWoF-81" parent="1" style="shape=mxgraph.basic.polygon;polyCoords=[[1,0],[0,1],[1,1]];polyCurves=[[&quot;Q&quot;,0.14286,0.14286],[],[]];polyline=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#E1D5E7;rotation=0;" value="" vertex="1">
+          <mxGeometry height="53.65" width="46.35" x="1032" y="461" as="geometry" />
+        </mxCell>
+        <mxCell id="67M79Sn5E_ZheHboAWoF-82" parent="1" style="shape=mxgraph.basic.polygon;polyCoords=[[1,0],[0,1],[1,1]];polyCurves=[[&quot;Q&quot;,0.14286,0.14286],[],[]];polyline=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#E1D5E7;rotation=90;direction=east;" value="" vertex="1">
+          <mxGeometry height="59.83" width="53" x="1162.72" y="458.24" as="geometry" />
+        </mxCell>
+        <mxCell id="jBTZzBLEpfpbPoVGrzSh-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#333333;strokeWidth=3;fontSize=14;fontColor=default;" value="&lt;div&gt;&amp;nbsp;bathroom&lt;/div&gt;" vertex="1">
+          <mxGeometry height="130" width="73.35" x="1006.65" y="301" as="geometry" />
+        </mxCell>
+        <mxCell id="jBTZzBLEpfpbPoVGrzSh-2" parent="1" style="shape=mxgraph.basic.polygon;polyCoords=[[1,0],[0,1],[1,1]];polyCurves=[[&quot;Q&quot;,0.14286,0.14286],[],[]];polyline=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#E1D5E7;rotation=90;" value="" vertex="1">
+          <mxGeometry height="39.65" width="32" x="1027.3200000000002" y="395.17" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

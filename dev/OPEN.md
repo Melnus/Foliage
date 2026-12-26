@@ -1,5 +1,33 @@
 # Open
 
+- Home: the plan gives rooms and doors, not furniture (usual items are my
+  guess in home.txt). Room sizes are in the file but not used (no distance).
+  Folly never moves between rooms yet (she stays in the living room); a
+  thing told in a room ("The cup is in the kitchen.") is not yet a room of its
+  own. Her room is room 1; room 2 is your room (decided). "Your room" as a spoken name for room 2 is not read yet; the owner is "you", not a named person, so with two talkers it is unclear whose it is. Outside is one place.
+
+- Luna acts only when a clock line comes. No real time. His whims are a hash
+  of the day and tick, not a temper; he has no like or dislike of things, no
+  memory of what he did before, and does not walk (no path, no time to get
+  there). An action does not change the world (the ball does not move when he
+  plays with it). This is the first form of "act without dialogue".
+
+- Luna: he is only a second reader with the same words; he has no character
+  of his own yet (cat talk is "Mew." only), no stamina, no liking. A dream
+  that clashes is told, not kept as a candidate. She cannot ask Luna "What
+  did you hear?" and he cannot be asked by name.
+
+- Bedtime: time comes only from sentences ("It is 8:30 pm."). No real clock
+  yet (a runtime or frame job). A late night (staying up) and a nap are not read.
+  She sleeps even in the middle of a talk; a person cannot ask her to stay.
+
+- Personality: only stamina and liking per person are in (heart). Not yet:
+  temper that moves slowly with repeated same-direction experience; interests
+  and questions that grow from memory; "I looked it up and it was interesting"
+  as a memory; choosing to talk, look up or wait from interest strength; getting
+  used to a draining person lowers the cost (ease is in, but "tired" has no
+  recovery rule). Detail memory is about a week in the code; 作者 says five days.
+
 - Fillers: "like" is let go only between commas (", like,"); "I like cats"
   is the verb. "I mean" and "kind of" are not read as fillers. Speaking has one
   hesitation word (Hmm,) and no "Well,", no pause length, no "um" of her own.

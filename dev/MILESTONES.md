@@ -89,3 +89,13 @@ F. (first step v3.3) Textbook vol.1 and SKCX (from 作者's handover 2026-12-20)
      trials: two bottles, which is open; a cup in a box moved with the box;
      one vague line given candidates, not decided. Base maybe Excalidraw, never
      shown to the person.
+
+G. (first step v4.2) Personality (from 作者's foliage_personality.md, 2026-12-20).
+   Temper (curiosity, care: changes only when the same kind of experience
+   repeats) -> memory (what happened, who said, how it felt, "it was interesting")
+   -> interest / question (grows from memory; can be filled or can spread) ->
+   action (talk, look up, wait). Sociability grows from "this person was fun" and
+   can be quiet with a tiring person. Stamina: falls when she talks, returns when
+   she sleeps, rises a little with fun, and falls less as she gets used to a person.
+   Tired is not dislike. Not a growing game: no raising of parameters, numbers are
+   [private]; it shows only as quiet or as talking first. Detailed memory about five days.

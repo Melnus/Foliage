@@ -1,0 +1,51 @@
+Hi Folly.
+  scene start
+Mary: The noisy box is bad. I am tired.
+  feeling in this line: keep the scene
+Mary: The table is awful and loud.
+  see awful: I do not know it yet (1)
+Mary: The shelf is boring. The door is bad.
+  see boring: I do not know it yet (1)
+  feeling in this line: keep the scene
+Mary: The chair is tired.
+Mary: The window is bad.
+  feeling in this line: keep the scene
+Mary: The floor is loud.
+Mary: The wall is noisy.
+Mary: The lamp is bad.
+  feeling in this line: keep the scene
+Mary: The bed is awful.
+  see awful: I do not know it yet (2)
+Mary: The sofa is boring.
+  see boring: I do not know it yet (2)
+Folly: How are you?
+  I am tired. I want to sleep.
+Folly: Good night.
+  sleep
+Folly: How are you?
+  I am fine.
+John: The cup is red. It is nice and fun.
+  the cup is red
+John: I like the cup. It is great.
+John: The box is good.
+  feeling in this line: keep the scene
+Later.
+  scene end. I keep the scene, not only the end.
+  keep feeling: bad, good
+Folly: John, tell me more about the box.
+In my head:
+  nothing yet
+Links:
+  box - good 0.3
+  bad - box 0.2
+  awful - table 0.2
+  boring - shelf 0.2
+  bad - door 0.2
+  bad - window 0.2
+  bad - lamp 0.2
+  awful - bed 0.2
+In the margin:
+  awful (2)
+  boring (2)
+Scenes:
+  day 2 feeling bad, good 1.00 lines 1.00

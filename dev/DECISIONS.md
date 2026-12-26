@@ -1,5 +1,34 @@
 # Decisions
 
+- 2026-12-20 Folly's bedroom is room 1 (home.txt "sleep:"). Luna goes through
+  all rooms. Room 2 is "your room" (作者, last word): the room of the person she talks to
+  ("you" is whoever talks to her), where things are kept and where you work
+  (home.txt "owner: room 2 | you"). Not hers, and not Claude's.
+
+- 2026-12-20 The home is data, drawn in draw.io (作者): areas are named boxes,
+  doors are the small quarter-circle shapes, outside is the biggest box.
+  home.txt is made from the plan, not written by hand. Folly starts in the
+  living room; where each thing usually is (home.txt "usual") is a guess that
+  what is told replaces.
+
+- 2026-12-20 Luna is the model for acting without dialogue (作者): he does as
+  he pleases, he does not say what he knows, but what he heard shapes what he
+  does (goes to a new thing, plays, sleeps). Folly sees him by asking
+  "What is Luna doing?". This is the pattern for later autonomous movement
+  and non-chat behavior: listen, organize, act, never explain.
+
+- 2026-12-20 Luna (作者): from bedtime a male black cat, Luna, answers in her
+  place. What he gets is handed to her in the morning, but the memory
+  (the lines, the scenes) is his; she only has the dream: the facts and a
+  feeling of what it was about. A fact that clashes with hers is not taken.
+
+- 2026-12-20 Personality (作者): temper first, then memory, then interest, then
+  action. Sociability is a result of "talking to this person was fun", not a
+  start value. Tired by stamina is not dislike. Nobody designs her: no
+  parameters to raise; the numbers are private (FOLIAGE_PRIVATE=1 for debug).
+  Detailed memory lasts about five days, then only the scene feeling and the
+  conclusion remain.
+
 - 2026-12-20 Every held candidate says why: [told] someone said it, [guessed]
   she made it from a frame, [undecided] it was drawn or asked and nobody said
   which. [seen] is kept for a sensor and is never said without one: with no

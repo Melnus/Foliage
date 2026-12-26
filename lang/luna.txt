@@ -1,0 +1,12 @@
+# Luna is a black tomcat. He does not talk. He listens to the room, keeps what
+# he learns, and then does as he pleases with it. This is what he can do.
+# kind: what he is doing | what he can do it with or in (only things he has heard of)
+# The words before | are how Folly says it. {t} is the thing. Place: in / on / near / (none).
+play: playing with the {t} | near | ball string mouse toy
+sit: sitting in the {t} | in | box basket bag
+climb: sitting on the {t} | on | shelf table chair
+watch: watching the {t} | near | window door bird
+sleep: sleeping on the {t} | on | sofa bed cushion
+wash: washing himself | none |
+# Luna is not tied to a thing: he goes through every room.
+wander: looking around {t} | none | @rooms

@@ -1,5 +1,95 @@
 # Log
 
+- 2026-12-20 v5.0 Room 2 is "your room" (作者 corrected me: not Claude's).
+  Reported by example (--verify, forty-six examples same; home, home_night .out changed).
+  - "John: Where do I work?" -> "You work in your room."                   home.fol
+  - Luna: "Luna is in your room."                                          home_night.fol
+
+- 2026-12-20 v4.9 Room 2 is Claude's room (作者). Reported by example (--verify,
+  forty-six examples same; home and home_night .out changed: the room's name).
+  - "Folly: Where does Claude work?" -> "Claude works in Claude's room."   home.fol
+  - Luna's "Luna is in Claude's room." (He goes everywhere.)               home_night.fol
+
+- 2026-12-20 v4.8 Room 2 is the storeroom (作者: a room for keeping things and
+  for working). Reported by example (--verify, forty-six examples same; home,
+  home_night, luna_day .out changed: the room names and where things usually are).
+  - "Folly: Where do you sleep?" -> "I sleep in room 1."; "Where do you work?"
+    -> "I work in the storeroom."                                            home.fol
+  - Boxes, bags, tools, paper, files are usually in the storeroom; the bed,
+    cushion and lamp in room 1; so Luna sleeps on the cushion in room 1.
+
+- 2026-12-20 v4.7 She sleeps in room 1; Luna goes through every room (作者).
+  Reported by example (--verify, forty-six examples same; bedtime, home, luna,
+  luna_day .out changed: the room lines). Can be read now:
+  - "It is 8:30 pm." -> "I go to room 1 to sleep."; "Where are you?" while
+    asleep -> "(asleep in room 1)"; "It is 7:00 am." -> "I go to the living room." home_night.fol
+  - Luna wanders: "Luna is looking around the bathroom." "Luna is in room 2."
+    (any room but outside; a thing he has heard of also draws him)            home_night.fol, luna_day.fol
+
+- 2026-12-20 v4.6 The house they live in, from 作者's floor plan. Reported by
+  example (--verify, forty-five examples same; luna_day.out changed: he now has a room).
+  lang/follys_room.drawio.xml is the plan; `python3 lang/foliage.py
+  --from-drawio lang/follys_room.drawio.xml` makes lang/home.txt: seven areas
+  (room 1, room 2, kitchen, living, bathroom, entrance, outside) and six doors
+  (found from the small door shapes: each joins the two areas it touches).
+  Can be read now:
+  - "Folly: Where are you?" -> "I am in the living room."                  home.fol
+  - "Folly: How do I get from the kitchen to the entrance?" -> "the kitchen
+    to the living room to the entrance."                                    home.fol
+  - Luna walks through doors, one door a tick: "Luna is walking to room 1."
+    "Luna is on his way, in the kitchen now."                               home.fol
+  - "Luna is sitting on the table in the living room." A thing's room is told
+    by what it is on or in, else where it usually is (home.txt "usual").    home.fol
+
+- 2026-12-20 v4.5 Luna as the model for acting without talk (作者). Reported by
+  example (--verify, forty-four examples same). Table: lang/luna.txt (what a cat
+  can do and with what). Can be read now:
+  - Luna is always in the room. He hears every line and says nothing; the
+    things he has heard of are his options.                               luna_day.fol
+  - "Folly: What is Luna doing?" -> "Luna is sitting on the table." (an
+    action chosen from what he heard, his energy, and a whim; a newly heard
+    thing is chosen more often). Before he has heard anything he is "washing himself". luna_day.fol
+  - "Folly: Where is Luna?" -> "Luna is on the table." / "Luna is near the
+    window." His place is in her room like any other thing's.             luna_day.fol
+  - When time passes (a clock line) he picks again; low energy -> sleeps,
+    sits, washes.                                                         luna_day.fol
+  - A dream that clashes where Luna himself was unsure: "In the dream the cup
+    was red or blue. I keep what I know: red."                            luna.fol
+
+- 2026-12-20 v4.4 Luna, the black tomcat, answers while she sleeps (作者).
+  Reported by example (--verify, forty-three examples same; bedtime.out changed:
+  Luna instead of silence). Can be read now:
+  - "It is 8:30 pm." -> "Luna comes. He watches over the room."; lines said
+    after that are heard by Luna: "Luna: Mew." or, for a question, his answer
+    from his own memory ("Luna: box under shelf")                          luna.fol
+  - "It is 7:00 am." -> "I had a dream. It was Luna's: he keeps it, I only
+    have the feeling of the box." The facts come to her; a clash is not
+    taken: "In the dream the cup was blue. I keep what I know: red."       luna.fol
+  - "What did you dream?" -> "Something about box. Luna remembers it, not me." luna.fol
+  - Luna's memory is kept between runs (state luna_state), apart from hers.
+
+- 2026-12-20 v4.3 She sleeps at 20:30 (作者). Reported by example (--verify,
+  forty-two examples same). Table: lang/rhythm.txt (bedtime 20:30, wake 6:30,
+  sleepy from 90 minutes before). Can be read now:
+  - "It is 7:45 pm." -> "I am getting sleepy."; at 8:15 "I am very sleepy.
+    Soon I sleep."; "How are you?" says "I am sleepy. Bedtime is near."     bedtime.fol
+  - "It is 8:30 pm." -> "I am sleepy. It is my time to sleep. Good night."
+    and the usual sleep (review, fading, strength back)                     bedtime.fol
+  - Lines said while she sleeps are not heard: "(asleep: I hear nothing
+    until morning)"; "It is 7:00 am." -> "good morning. I slept."            bedtime.fol
+
+- 2026-12-20 v4.2 Personality, first step (from 作者's foliage_personality.md).
+  Reported by example (--verify, forty-one examples same). Can be seen now:
+  - Each line from a person costs stamina; fun lines give a little back and
+    raise liking; draining lines add to tired. Nothing is shown as a number.
+  - "Folly: How are you?" -> "I am tired. I want to sleep." after many lines  heart.fol
+  - "Good night." gives the strength back; "I am fine."                       heart.fol
+  - After sleep she talks first to someone she likes about what they said:
+    "Folly: John, tell me more about the box."                               heart.fol
+  - A person who drained her is met with "(quiet with Mary for now)", not
+    dislike; tired by stamina is "(quiet. I am tired, not unhappy with anyone)".
+  - Numbers appear only with FOLIAGE_PRIVATE=1 ([private] line in "How are you?").
+
 - 2026-12-20 v4.1 Closing open items (round 1). Reported by example (--verify,
   forty examples same; refer.out changed: see the last line below). Can be read now:
   - "Folly: Why do you close the window?" then "Because it is cold." -> the

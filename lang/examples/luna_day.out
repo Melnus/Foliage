@@ -1,0 +1,37 @@
+Hi Folly.
+  scene start
+Folly: What is Luna doing?
+  Luna is looking around the bathroom.
+John: The ball is on the table. The box is under the shelf.
+John: It is 10:00 am.
+Folly: What is Luna doing?
+  Luna is walking to the kitchen.
+Folly: Where is Luna?
+  Luna is on his way, in the living room now.
+John: The window is open. The cushion is red.
+  the cushion is red
+  see cushion: I do not know it yet (1)
+John: It is 11:00 am.
+Folly: What is Luna doing?
+  Luna is looking around the kitchen.
+John: It is 1:00 pm.
+Folly: What is Luna doing?
+  Luna is watching the window in the living room.
+Folly: Where is Luna?
+  Luna is in the living room, near the window.
+John: It is 3:00 pm.
+Folly: What is Luna doing?
+  Luna is walking to room 1.
+Later.
+  scene end. I keep the scene, not only the end.
+Folly: Is this a house?
+  (2 more questions wait for the next break)
+In my head:
+  nothing yet
+Links:
+  ball - table 0.3
+  box - shelf 0.3
+In the margin:
+  cushion (1)
+Scenes:
+  day 1 feeling none 0.50 lines 1.00

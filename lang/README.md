@@ -1,4 +1,4 @@
-# Foliage v4.1
+# Foliage v5.0
 
 Write sentences. The machine reads them.
 

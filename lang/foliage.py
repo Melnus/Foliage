@@ -20,7 +20,7 @@ import hashlib
 import copy
 from collections import Counter
 
-VERSION = "4.1"
+VERSION = "5.0"
 
 # Words Folly knows from the start: words.txt, Simple English.
 def load_basic():
@@ -160,6 +160,161 @@ def load_fillers():
     return d
 
 FILLERS = load_fillers()
+
+def load_rhythm():
+    """lang/rhythm.txt: bedtime, wake, how early she gets sleepy (minutes of the day)."""
+    d = {"bedtime": 20 * 60 + 30, "wake": 6 * 60 + 30, "sleepy": 90}
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rhythm.txt")
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.split("#")[0].strip()
+                if ":" not in line:
+                    continue
+                k, v = line.split(":", 1)
+                k, v = k.strip(), v.strip()
+                m = re.match(r"^(\d{1,2}):(\d{2})$", v)
+                if k in ("bedtime", "wake") and m:
+                    d[k] = int(m.group(1)) * 60 + int(m.group(2))
+                elif k == "sleepy" and v.isdigit():
+                    d[k] = int(v)
+    except OSError:
+        pass
+    return d
+
+RHYTHM = load_rhythm()
+
+def parse_drawio(path):
+    """A floor plan drawn in draw.io: boxes with a name are rooms; the small
+    quarter-circle shapes are doors. A door joins the two rooms it touches."""
+    import html
+    import xml.etree.ElementTree as ET
+    root = ET.parse(path).getroot()
+    rooms, doors = {}, []
+    for c in root.iter("mxCell"):
+        g = c.find("mxGeometry")
+        if g is None or c.get("vertex") != "1":
+            continue
+        x, y, w, h = (float(g.get(k, 0)) for k in ("x", "y", "width", "height"))
+        style = c.get("style") or ""
+        label = re.sub(r"<[^>]+>|&nbsp;|\s+", " ", html.unescape(c.get("value") or "")).strip().lower()
+        label = re.sub(r"\s+", " ", label.replace("\xa0", " ")).strip()
+        if "polygon" in style:
+            rot = re.search(r"rotation=(-?\d+)", style)
+            if rot and int(rot.group(1)) % 180 == 90:      # turned: width and height swap
+                cx, cy = x + w / 2, y + h / 2
+                w, h = h, w
+                x, y = cx - w / 2, cy - h / 2
+            doors.append((x, y, w, h))
+        elif label:
+            rooms[label] = (x, y, w, h)
+    def dist(door, r):
+        """Gap between the door's box and the room (0 if they touch or overlap)."""
+        dx0, dy0, dw, dh = door
+        x, y, w, h = r
+        dx = max(x - (dx0 + dw), dx0 - (x + w), 0)
+        dy = max(y - (dy0 + dh), dy0 - (y + h), 0)
+        return (dx * dx + dy * dy) ** 0.5
+    joins = []
+    # the biggest box is the outside: it touches everything, so it joins only at the outer door
+    outside = max(rooms, key=lambda k: rooms[k][2] * rooms[k][3]) if rooms else None
+    for pt in doors:
+        near = sorted((dist(pt, r), k) for k, r in rooms.items() if k != outside)
+        near = [k for d, k in near if d <= 8][:2]
+        if len(near) == 1 and outside:
+            near.append(outside)
+        if len(near) == 2 and sorted(near) not in joins:
+            joins.append(sorted(near))
+    return rooms, joins, outside
+
+
+def load_home():
+    """lang/home.txt: the house she and Luna live in."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "home.txt")
+    home = {"rooms": {}, "doors": [], "usual": {}, "start": None, "outside": None, "say": {}, "sleep": None, "owner": {}}
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.split("#")[0].strip()
+                if ":" not in line:
+                    continue
+                k, v = line.split(":", 1)
+                k, v = k.strip(), v.strip()
+                if k == "room":
+                    name, _, rect = v.partition("|")
+                    home["rooms"][name.strip()] = tuple(float(n) for n in rect.split())
+                elif k == "door":
+                    a, _, b = v.partition("-")
+                    home["doors"].append((a.strip(), b.strip()))
+                elif k == "usual":
+                    room, _, things = v.partition("|")
+                    for t in things.split():
+                        home["usual"][t] = room.strip()
+                elif k == "say":
+                    room, _, how = v.partition("|")
+                    home["say"][room.strip()] = how.strip()
+                elif k == "sleep":
+                    home["sleep"] = v
+                elif k == "owner":
+                    room, _, who = v.partition("|")
+                    home["owner"][room.strip()] = who.strip()
+                elif k == "start":
+                    home["start"] = v
+                elif k == "outside":
+                    home["outside"] = v
+    except OSError:
+        pass
+    return home
+
+HOME = load_home()
+
+
+def rname(room):
+    """How a room is said: the kitchen, the living room, room 1."""
+    return HOME["say"].get(room, f"the {room}")
+
+
+def home_path(a, b):
+    """Rooms to walk through from a to b (not counting a), by the doors."""
+    if a == b:
+        return []
+    seen, queue = {a: None}, [a]
+    while queue:
+        cur = queue.pop(0)
+        for x, y in HOME["doors"]:
+            for n in ((y,) if x == cur else (x,) if y == cur else ()):
+                if n not in seen:
+                    seen[n] = cur
+                    queue.append(n)
+    if b not in seen:
+        return None
+    path, cur = [], b
+    while cur != a:
+        path.append(cur)
+        cur = seen[cur]
+    return path[::-1]
+
+
+def load_luna():
+    """lang/luna.txt: what a cat can do, and with what."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "luna.txt")
+    acts = []
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.split("#")[0].strip()
+                if ":" not in line:
+                    continue
+                kind, rest = line.split(":", 1)
+                parts = [x.strip() for x in rest.split("|")]
+                if len(parts) >= 3:
+                    acts.append({"kind": kind.strip(), "say": parts[0], "prep": parts[1],
+                                 "things": parts[2].split()})
+    except OSError:
+        pass
+    return acts
+
+LUNA_ACTS = load_luna()
 
 def strip_fillers(text):
     """Let go of fillers and openers. Returns (clean text, what was let go)."""
@@ -313,6 +468,15 @@ class Foliage:
         self.rules = []          # {"when","kind","arg","w","state"}: told, never made up
         self.acts = []           # what she did, and why
         self.circled = []        # things a person circled on the board
+        # Her own, and private: stamina and how each person feels to her.
+        # Nothing here is shown as a number. It shows as quiet, or as talking first.
+        self.heart = {"stamina": 1.0, "people": {}, "clock": None, "asleep": False, "dreams": [],
+                      "room": HOME["start"]}
+        self.luna_state = {}     # Luna's own memory (he keeps it; she only dreams it)
+        self._luna = None
+        self.luna_life = {"energy": 1.0, "ticks": 0, "doing": None, "seen": [],
+                          "room": HOME["start"], "path": [], "pending": None}
+        self.is_luna = False
         self.why_wait = None     # the effect she asked "Why ...?" about, no reason known
         self._undo = None        # (state before the last line with "it", name, text)
         self.arrows = []         # drawn arrows: {"a","b","means": None, "asked"}
@@ -346,12 +510,14 @@ class Foliage:
     # ----- state -----
     FIELDS = ("dictionary", "margin", "margin_lines", "margin_weight",
               "margin_keep", "scene", "scene_feeling", "scene_words",
-              "scene_claims", "mismatch", "denied", "scenes", "links", "place", "things", "relations", "props", "timeline", "before", "causes", "minds", "persons", "focus", "rules", "acts", "instances", "ones", "meant", "arrows", "circled", "wonders", "held_loc", "heard", "heard_with", "heard_in", "reading", "told", "names", "placenames", "name_seen", "here", "here_asked", "counts", "last_count", "talkers", "heading", "own", "poss", "facing_wait", "known", "frame_guess",
+              "scene_claims", "mismatch", "denied", "scenes", "links", "place", "things", "relations", "props", "timeline", "before", "causes", "minds", "persons", "focus", "rules", "acts", "instances", "ones", "meant", "arrows", "circled", "heart", "luna_state", "luna_life", "wonders", "held_loc", "heard", "heard_with", "heard_in", "reading", "told", "names", "placenames", "name_seen", "here", "here_asked", "counts", "last_count", "talkers", "heading", "own", "poss", "facing_wait", "known", "frame_guess",
               "frame_kind", "frame_asked", "where_asked", "day")
 
     def save(self):
         if not self.state_path:
             return
+        if self._luna is not None:
+            self.luna_state = self._luna.export_state()
         data = {k: getattr(self, k) for k in self.FIELDS}
         data["margin"] = dict(self.margin)
         data["things"] = sorted(self.things)
@@ -2290,6 +2456,313 @@ class Foliage:
                     queue.append(path + [b])
         return None
 
+    STAMINA_COST = 0.09     # one line from a person
+    QUIET_BELOW = 0.25
+    FUN = r"\b(?:fun|great|nice|love|loved|like|likes|laugh|laughed|happy|good|funny|wonderful)\b"
+    DRAIN = r"\b(?:tired|boring|bad|hate|angry|noisy|loud|awful|terrible)\b"
+
+    def clock_in(self, text, out):
+        """"It is 8:30 pm." Time passes in her day. Sleepy before bedtime, asleep
+        at bedtime, awake again in the morning. Returns True if it was a clock line."""
+        m = re.match(r"^(?:Now )?[Ii]t is (\d{1,2}):(\d{2}) ?(am|pm|a\.m\.|p\.m\.)?\.?$", text.strip())
+        if not m:
+            return False
+        h, mi = int(m.group(1)), int(m.group(2))
+        ap = (m.group(3) or "").replace(".", "").lower()
+        if ap == "pm" and h < 12:
+            h += 12
+        if ap == "am" and h == 12:
+            h = 0
+        t = h * 60 + mi
+        self.heart["clock"] = t
+        if not self.is_luna:
+            self.luna_tick()
+        bed, wake, lead = RHYTHM["bedtime"], RHYTHM["wake"], RHYTHM["sleepy"]
+        night = t >= bed or t < wake
+        if self.heart["asleep"] and not night:
+            self.heart["asleep"] = False
+            out.append("  good morning. I slept.")
+            if not self.is_luna:
+                if HOME["start"] and self.heart["room"] != HOME["start"]:
+                    self.heart["room"] = HOME["start"]
+                    out.append(f"  I go to {rname(HOME['start'])}.")
+                self.receive_dream(out)
+            return True
+        if not self.heart["asleep"]:
+            if night:
+                out.append("  I am sleepy. It is my time to sleep. Good night." if self.is_luna is False else "")
+                if not self.is_luna:
+                    if HOME["sleep"] and self.heart["room"] != HOME["sleep"]:
+                        self.heart["room"] = HOME["sleep"]
+                        out.append(f"  I go to {rname(HOME['sleep'])} to sleep.")
+                    out.append("  Luna comes. He watches over the room.")
+                self.read_sentence("Good night.", out)
+                self.heart["asleep"] = True
+            elif bed - lead <= t < bed:
+                f = (t - (bed - lead)) / lead
+                self.heart["stamina"] = min(self.heart["stamina"], round(1 - 0.8 * f, 3))
+                out.append("  I am getting sleepy." if f < 0.7 else "  I am very sleepy. Soon I sleep.")
+        return True
+
+    # ----- Luna: a male black cat who answers while she sleeps -----
+    # What he gets is handed to her in the morning, but the memory stays his:
+    # to her it is a dream. She keeps the facts, not how they came.
+    def export_state(self):
+        d = {k: copy.deepcopy(getattr(self, k)) for k in self.FIELDS if k != "luna_state"}
+        d["margin"] = dict(self.margin)
+        d["things"] = sorted(self.things)
+        return d
+
+    def luna(self):
+        if self._luna is not None:
+            return self._luna
+        l = Foliage(None)
+        l.is_luna = True
+        for k, v in self.luna_state.items():
+            setattr(l, k, copy.deepcopy(v))
+        l.margin = Counter(l.margin)
+        l.things = set(l.things)
+        self._luna = l
+        if "seed" not in self.luna_life:          # what he knew before he heard anything
+            self.luna_life["seed"] = sorted(l.things)
+        return l
+
+    def luna_listens(self, name, text):
+        """He is always in the room. He hears everything and says nothing."""
+        if self.is_luna or re.match(r"^(?:Now )?[Ii]t is \d", text.strip()):
+            return
+        l = self.luna()
+        l.read_line(name, text, [])
+        self.luna_noted(l, text)
+
+    def luna_noted(self, l, text):
+        """The things he has heard of, not the ones he was born knowing."""
+        got = self.luna_life.setdefault("heard", [])
+        for w in re.findall(r"[a-z]+", text.lower()):
+            t = l.stem(w)
+            if t in l.things and t != "luna" and t not in got:
+                got.append(t)
+
+    def luna_pick(self):
+        """What he does next: what he has heard of, his energy, and a whim."""
+        l = self.luna()
+        life = self.luna_life
+        life["ticks"] += 1
+        heard = set(self.luna_life.get("heard", []))
+        fresh = [t for t in heard if t not in life["seen"]]
+        options = []
+        for a in LUNA_ACTS:
+            if a["things"] == ["@rooms"]:           # a cat goes everywhere
+                rooms = [r for r in HOME["rooms"] if r != HOME["outside"] and r != life["room"]]
+                if rooms:
+                    options.append((a, rooms))
+                continue
+            ts = [t for t in a["things"] if t in heard]
+            if a["things"] and not ts:
+                continue
+            options.append((a, ts or [None]))
+        if not options:
+            return None, None
+        tired = life["energy"] < 0.35
+        pool = [(a, t) for a, ts in options for t in ts
+                if (a["kind"] in ("sleep", "sit", "wash")) == tired or a["kind"] in ("wash", "wander")]
+        pool = pool or [(a, t) for a, ts in options for t in ts]
+        newer = [(a, t) for a, t in pool if t in fresh]
+        key = f"{self.day}|{life['ticks']}|{life['doing']}"
+        h = int(hashlib.md5(key.encode()).hexdigest(), 16)
+        use = newer if newer and h % 10 < 7 else pool
+        a, t = use[(h // 10) % len(use)]
+        life["energy"] = round(min(1.0, life["energy"] + (0.3 if a["kind"] in ("sleep", "sit", "wash") else -0.22)), 3)
+        life["seen"] = sorted(heard)
+        return a, t
+
+    def thing_room(self, t, depth=0):
+        """Which room a thing is in: told by what it is on or in, else where it usually is."""
+        if t in HOME["rooms"]:
+            return t
+        for a, p, b in self.relations:
+            if a == t and depth < 3 and b != t:
+                r = self.thing_room(b, depth + 1)
+                if r:
+                    return r
+        return HOME["usual"].get(t)
+
+    def luna_tick(self):
+        """Time passes for him. He walks (one door a tick), then does what he chose."""
+        life = self.luna_life
+        if life["path"]:
+            life["room"] = life["path"].pop(0)
+            if life["path"]:
+                life["doing"] = f"walking to {rname(life['pending']['room'])}"
+                self.luna_place(None, None)
+                return
+            a, t = life["pending"]["act"], life["pending"]["thing"]
+            life["pending"] = None
+            self.luna_do(a, t)
+            return
+        a, t = self.luna_pick()
+        if not a:
+            return
+        target = (self.thing_room(t) if t else None) or life["room"]
+        if target != life["room"] and home_path(life["room"], target):
+            life["path"] = home_path(life["room"], target)
+            life["pending"] = {"act": a, "thing": t, "room": target}
+            self.luna_tick()
+            return
+        self.luna_do(a, t)
+
+    def luna_do(self, a, t):
+        if a["kind"] == "wander":
+            self.luna_life["doing"] = a["say"].format(t=rname(t))
+            self.luna_place(None, None)
+            return
+        self.luna_life["doing"] = a["say"].format(t=t) if t else a["say"]
+        self.luna_place(a["prep"] if t else None, t)
+
+    def luna_place(self, prep, t):
+        self.relations = [r for r in self.relations if r[0] != "luna"]
+        if t and prep and prep != "none":
+            self.relations.append(["luna", prep, t])
+        self.things.add("luna")
+
+    def ask_luna(self, text, out):
+        if re.match(r"^What is Luna doing\?$", text):
+            if not self.luna_life["doing"]:
+                self.luna_tick()
+            d = self.luna_life["doing"]
+            where = f" in {rname(self.luna_life['room'])}" if self.luna_life["room"] and not self.luna_life["path"] \
+                and not (d or "").startswith("looking around") else ""
+            out.append(f"  Luna is {d}{where}." if d else "  I do not know. Luna is somewhere.")
+            return True
+        if re.match(r"^Where is Luna\?$", text):
+            if not self.luna_life["doing"]:
+                self.luna_tick()
+            rel = [r for r in self.relations if r[0] == "luna"]
+            room = self.luna_life["room"]
+            if self.luna_life["path"]:
+                out.append(f"  Luna is on his way, in {rname(room)} now.")
+            else:
+                out.append(f"  Luna is in {rname(room)}" + (f", {rel[0][1]} the {rel[0][2]}." if rel else "."))
+            return True
+        if re.match(r"^Where do you sleep\?$", text):
+            out.append(f"  I sleep in {rname(HOME['sleep'])}." if HOME["sleep"] else "  I do not know.")
+            return True
+        if re.match(r"^Where do I (?:work|keep my things)\?$", text):
+            rooms = [r for r, w in HOME["owner"].items() if w == "you"]
+            out.append(f"  You work in {rname(rooms[0])}." if rooms else "  I do not know.")
+            return True
+        if re.match(r"^Where are you\?$", text):
+            out.append(f"  I am in {rname(self.heart['room'])}.")
+            return True
+        m = re.match(r"^How (?:do I|does Luna|do you) (?:get|go) from (?:the )?([a-z0-9 ]+?) to (?:the )?([a-z0-9 ]+?)\?$", text)
+        if m:
+            a, b = m.group(1), m.group(2)
+            path = home_path(a, b) if a in HOME["rooms"] and b in HOME["rooms"] else None
+            out.append("  " + " to ".join(rname(r) for r in [a] + path) + "." if path is not None and path
+                       else "  You are already there." if path == [] else "  I do not know a way.")
+            return True
+        return False
+
+    def luna_hears(self, name, text, out):
+        l = self.luna()
+        o = []
+        l.read_line(name, text, o)
+        self.luna_noted(l, text)
+        if text.strip().endswith("?"):
+            for line in o[1:]:
+                if line.startswith("  "):
+                    out.append("Luna: " + line.strip())
+        else:
+            out.append("Luna: Mew.")
+
+    def receive_dream(self, out):
+        """Morning: what Luna got comes to her as facts, without how she got them."""
+        l = self.luna()
+        topics, conflicts = [], []
+        for r in l.relations:
+            if r not in self.relations:
+                self.relations.append(r)
+                topics.append(r[0])
+        for x, kinds in l.props.items():
+            for kind, d in kinds.items():
+                mine = self.props.get(x, {}).get(kind)
+                if mine is None:
+                    self.props.setdefault(x, {})[kind] = copy.deepcopy(d)
+                    topics.append(x)
+                elif mine.get("value") != d.get("value"):
+                    theirs = d.get("value") or " or ".join(d.get("cands", []))
+                    conflicts.append((x, theirs, mine.get("value")))
+        for w, e in l.dictionary.items():
+            if w not in self.dictionary:
+                self.dictionary[w] = copy.deepcopy(e)
+                topics.append(w)
+        for t in l.things:
+            self.things.add(t)
+        topics = list(dict.fromkeys(topics))
+        self.heart["dreams"] = topics
+        if topics or conflicts:
+            out.append("  I had a dream. It was Luna's: he keeps it, I only have the feeling"
+                       + (f" of {', '.join('the ' + t if t not in self.dictionary else t for t in topics[:3])}." if topics else "."))
+        for x, theirs, mine in conflicts:
+            out.append(f"  In the dream the {x} was {theirs}. I keep what I know: {mine}.")
+
+    def person_heart(self, name):
+        return self.heart["people"].setdefault(name, {"liking": 0.0, "ease": 0.0, "tired": 0, "topics": []})
+
+    def feel_line(self, name, text):
+        """A line from a person costs a little; getting used to them makes it cost less.
+        Fun adds to liking and gives a little back. A draining talk adds to tired."""
+        h = self.person_heart(name)
+        self.heart["stamina"] = max(0.0, self.heart["stamina"] - self.STAMINA_COST * (1 - 0.7 * h["ease"]))
+        h["ease"] = min(1.0, h["ease"] + 0.04)
+        if re.search(self.FUN, text, flags=re.I):
+            h["liking"] = round(h["liking"] + 0.12, 3)
+            self.heart["stamina"] = min(1.0, self.heart["stamina"] + 0.04)
+        if re.search(self.DRAIN, text, flags=re.I):
+            h["tired"] += 1
+        for w in re.findall(r"\b(?:the|a|an|my) ([a-z]+)", text.lower()):
+            t = self.stem(w)
+            if t in self.things and t not in h["topics"]:
+                h["topics"].append(t)
+                h["topics"] = h["topics"][-4:]
+
+    def speaking_budget(self, out):
+        """Quiet when tired. Quiet is not dislike: it goes when she has slept."""
+        st = self.heart["stamina"]
+        who = self.talkers[-1] if self.talkers else None
+        if st < self.QUIET_BELOW:
+            out.append("  (quiet. I am tired, not unhappy with anyone)")
+            return 0
+        h = self.heart["people"].get(who) if who else None
+        if h and h["tired"] >= 3 and h["liking"] < 0.1 * h["tired"] and h["ease"] < 0.6:
+            out.append(f"  (quiet with {who} for now)")
+            return 0
+        return ASK_BUDGET
+
+    def talk_first(self, out):
+        """Someone she likes, and she has the strength: she starts, about what they said before."""
+        if self.heart["stamina"] < 0.5:
+            return
+        best = max(self.heart["people"].items(), key=lambda kv: kv[1]["liking"], default=None)
+        if best and best[1]["liking"] >= 0.3 and best[1]["topics"]:
+            name, h = best
+            out.append(f"Folly: {name}, tell me more about the {h['topics'][-1]}.")
+
+    def how_are_you(self, out):
+        st = self.heart["stamina"]
+        out.append("  I am fine." if st >= 0.6 else "  I am a little tired." if st >= self.QUIET_BELOW
+                   else "  I am tired. I want to sleep.")
+        t = self.heart.get("clock")
+        if t is not None and RHYTHM["bedtime"] - RHYTHM["sleepy"] <= t < RHYTHM["bedtime"]:
+            out.append("  I am sleepy. Bedtime is near.")
+        best = max(self.heart["people"].items(), key=lambda kv: kv[1]["liking"], default=None)
+        if best and best[1]["liking"] >= 0.3 and st >= self.QUIET_BELOW:
+            out.append(f"  I like talking to {best[0]}.")
+        if os.environ.get("FOLIAGE_PRIVATE"):
+            out.append(f"  [private] stamina {st:.2f}; " + "; ".join(
+                f"{n}: liking {h['liking']:.2f} ease {h['ease']:.2f} tired {h['tired']}"
+                for n, h in self.heart["people"].items()))
+
     UNDO_KEYS = ("things", "focus", "speaker", "last_person", "seen_today")
 
     def snapshot(self):
@@ -2314,6 +2787,17 @@ class Foliage:
                 self.read_line(uname, utext, out)
                 del out[n]           # the line itself was already shown
                 return
+        if self.clock_in(text, out):
+            return
+        if self.heart["asleep"]:
+            if name == "Folly" and re.match(r"^(?:Where|How) are you\?$", text.strip()):
+                out.append(f"  (asleep in {rname(self.heart['room'])})")
+            elif name != "Luna":
+                self.luna_hears(name, text, out)
+            return
+        self.luna_listens(name, text)
+        if name != "Folly" and not text.strip().endswith("?"):
+            self.feel_line(name, text)
         raw_text = text
         had_it = bool(re.search(r"\bit\b", text, flags=re.I))
         snap0 = self.snapshot() if had_it else None
@@ -2467,6 +2951,16 @@ class Foliage:
             self.which_do_you_mean(self.stem(m.group(1)), out)
             return None
         if self.meant and self.settle_meant(text, out):
+            return None
+        if self.ask_luna(text, out):
+            return None
+        if re.match(r"^What did you dream\??$", text):
+            d = self.heart.get("dreams") or []
+            out.append("  Something about " + ", ".join(d[:3]) + ". Luna remembers it, not me." if d
+                       else "  I do not remember a dream.")
+            return None
+        if re.match(r"^How are you\?$", text):
+            self.how_are_you(out)
             return None
         if re.match(r"^What are you (?:pondering|thinking about)\?$", text):
             items = self.pondering()
@@ -2702,6 +3196,7 @@ class Foliage:
             for l in self.review():
                 out.append(l)
             faded, slipped = self.sleep(1)
+            self.heart["stamina"] = min(1.0, self.heart["stamina"] + 0.7)
             out.append("  sleep")
             for w in faded:
                 out.append(f"  {w} faded out of my head. Ask me and it comes back.")
@@ -3043,10 +3538,13 @@ class Foliage:
                 self.where_asked.append(t)
                 return f"Where is the {t}?"
             asks.append(q)
-        for q in asks[:ASK_BUDGET]:
+        budget = self.speaking_budget(out)
+        for q in asks[:budget]:
             out.append("Folly: " + q())
-        if len(asks) > ASK_BUDGET:
-            n = len(asks) - ASK_BUDGET
+        if budget:
+            self.talk_first(out)
+        if len(asks) > budget:
+            n = len(asks) - budget
             out.append(f"  ({n} more question{'s wait' if n > 1 else ' waits'} for the next break)")
         out.append("In my head:")
         head = self.in_head()
@@ -3178,6 +3676,17 @@ def main(argv):
                 z.writestr("candidates.txt", "# Candidates, not settled. Why each is held is in [ ].\n" + held + "\n")
                 z.writestr("annotations/board.mmd", f.board_mermaid())
             print(f"wrote the board: {outp}")
+        return 0
+    if path == "--from-drawio":           # a floor plan in, a home.txt out
+        rooms, joins, outside = parse_drawio(argv[2])
+        print("# The house she and Luna live in. Made from a draw.io floor plan:")
+        print("#   python3 foliage.py --from-drawio plan.drawio.xml > home.txt")
+        print("# room: name | x y width height   door: a - b   usual: room | things   start: room")
+        for k, (x, y, w, h) in rooms.items():
+            print(f"room: {k} | {x:g} {y:g} {w:g} {h:g}")
+        for a, b in joins:
+            print(f"door: {a} - {b}")
+        print(f"outside: {outside}")
         return 0
     if path == "--chew":                  # a raw page in, its meaning out
         with open(argv[2], encoding="utf-8") as fh:
