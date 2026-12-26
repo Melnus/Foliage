@@ -1,0 +1,8 @@
+foliage-data/
+*.db
+*.sqlite*
+snapshots/
+.env
+__pycache__/
+*.pyc
+state.json

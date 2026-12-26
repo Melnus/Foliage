@@ -1,0 +1,49 @@
+# Foliage basic words. Simple English.
+# Words Folly knows from the start.
+# A word not here is not an error. It goes to the margin, and Folly asks.
+
+# people
+i you he she we they me him her us them
+man woman boy girl child friend mother father sister brother
+teacher name people
+
+# be and do
+is are was were am be been do does did have has had
+can could will would may must shall should
+
+# small words
+the a an and or but if because so than then
+in on at to from with by for of about over under
+not no yes very too also just only more most
+this that these those it its my your his our their
+what who where when why how which
+all some any many much one two three first
+
+# time
+day night morning today tomorrow yesterday now later soon
+time year week hour always often sometimes never again
+
+# go and move
+go goes went come came walk run sit stand sleep wake
+live stay leave arrive back home school room way
+see look hear say said tell ask answer speak read write
+know think want like love give take make get put keep
+play work help eat drink buy open close start stop
+win lose meet wait bring carry show teach learn remember forget
+
+# things
+thing book food water money phone mail bike game club
+house door table chair bag paper word story song picture
+cat dog tree flower rain sun wind sea town shop
+
+# feeling
+happy sad bad good love angry afraid tired hungry
+thank please sorry hello
+
+# how it is
+big small new old young long short high low
+hot cold warm easy hard fast slow
+same other right wrong true sure ready
+
+# more small words
+after before tomorrow yesterday today
